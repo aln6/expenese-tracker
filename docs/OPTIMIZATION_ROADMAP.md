@@ -36,6 +36,11 @@
 - Anchored Thankan Chettan directly above the `+` button in `BottomNav.jsx` with responsive sizing (`128px–168px` container height), once-per-session 4-stage entrance, modal/keyboard suppression, and `prefers-reduced-motion` support.
 - Future additional 2D asset requirements documented: dedicated walking cycle frames for entrance, spectacle-adjustment frames, and subtle head-turn frames.
 
+### Chaya Splash V2 — Stationary Two-Sip Introduction & Daily Frequency (Completed)
+- Replaced the 5s sliding/FLIP splash with **Chaya Splash V2** (`~2400ms` total): stationary centered Thankan Chettan playing a `267.4 KB` browser-native transparent animated WebP (`src/assets/splash/chaya-splash.webp`, `9` frames, `loop=1`) with single-glass liquid progression (`100% → 50% → 0%`) and downward-tail `"Chaya kudichittu nokkam!"` speech bubble.
+- Added once-per-local-day frequency (`paisaevide_splash_last_seen_v1` in `localStorage`) and `React.lazy` code-splitting on `SplashScreen.jsx` so repeat launches on the same day skip the splash and never download `chaya-splash.webp`.
+- Preserved parallel budget store initialization, `350ms` decode timeout fallback, tap/keyboard skip, `prefers-reduced-motion`, and direct dashboard mascot handoff above `+`.
+
 ---
 
 ## Upcoming: Phase 05 — Storage Resilience, Three.js Optimization & Bundle Splitting

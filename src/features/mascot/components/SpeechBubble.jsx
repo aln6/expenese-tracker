@@ -16,6 +16,8 @@ export default function SpeechBubble({
   visible,
   reducedMotion = false,
   isPaused = false,
+  instant = false,
+  tailDirection = 'right',
   onTypingStateChange,
   onAutoDismiss,
 }) {
@@ -37,7 +39,7 @@ export default function SpeechBubble({
       return undefined;
     }
 
-    if (reducedMotion) {
+    if (reducedMotion || instant) {
       setRevealedCount(graphemes.length);
       setIsExiting(false);
       onTypingRef.current?.(false);
@@ -70,7 +72,7 @@ export default function SpeechBubble({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [text, visible, graphemes, reducedMotion]);
+  }, [text, visible, graphemes, reducedMotion, instant]);
 
   const isComplete = revealedCount >= graphemes.length;
 
@@ -125,29 +127,54 @@ export default function SpeechBubble({
           <span className="col-start-1 row-start-1">{displayedText}</span>
         </p>
 
-        {/* Continuous SVG speech bubble tail pointing toward Thankan Chettan's mouth */}
-        <svg
-          width="10"
-          height="16"
-          viewBox="0 0 10 16"
-          fill="none"
-          aria-hidden="true"
-          className="absolute -right-[9px] top-[20px] pointer-events-none"
-        >
-          <path
-            d="M0 1 L9 8 L0 15"
-            className="fill-white dark:fill-[#1C1E24] stroke-[#E5E7EB] dark:stroke-[#41444C]"
-            strokeWidth="1.25"
-            strokeLinejoin="round"
-          />
-          <rect
-            x="-1"
-            y="1.5"
-            width="2"
-            height="13"
-            className="fill-white dark:fill-[#1C1E24]"
-          />
-        </svg>
+        {/* Continuous SVG speech bubble tail */}
+        {tailDirection === 'down' ? (
+          <svg
+            width="16"
+            height="10"
+            viewBox="0 0 16 10"
+            fill="none"
+            aria-hidden="true"
+            className="absolute left-1/2 -translate-x-1/2 -bottom-[9px] pointer-events-none"
+          >
+            <path
+              d="M1 0 L8 9 L15 0"
+              className="fill-white dark:fill-[#1C1E24] stroke-[#E5E7EB] dark:stroke-[#41444C]"
+              strokeWidth="1.25"
+              strokeLinejoin="round"
+            />
+            <rect
+              x="1.5"
+              y="-1"
+              width="13"
+              height="2"
+              className="fill-white dark:fill-[#1C1E24]"
+            />
+          </svg>
+        ) : (
+          <svg
+            width="10"
+            height="16"
+            viewBox="0 0 10 16"
+            fill="none"
+            aria-hidden="true"
+            className="absolute -right-[9px] top-[20px] pointer-events-none"
+          >
+            <path
+              d="M0 1 L9 8 L0 15"
+              className="fill-white dark:fill-[#1C1E24] stroke-[#E5E7EB] dark:stroke-[#41444C]"
+              strokeWidth="1.25"
+              strokeLinejoin="round"
+            />
+            <rect
+              x="-1"
+              y="1.5"
+              width="2"
+              height="13"
+              className="fill-white dark:fill-[#1C1E24]"
+            />
+          </svg>
+        )}
       </div>
     </div>
   );

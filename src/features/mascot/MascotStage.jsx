@@ -12,6 +12,8 @@ export default function MascotStage({
   sarcasmEnabled,
   mascotEvent = null,
   isSuppressed = false,
+  splashActive = false,
+  mascotAnchorRef = null,
 }) {
   const mood = deriveMascotMood(budgetMetrics, settings, selectedMonthKey);
 
@@ -64,6 +66,7 @@ export default function MascotStage({
     mood,
     isSpeaking: bubbleVisible || isTyping,
     isSuppressed,
+    splashControlled: splashActive,
     onArrived: handleArrived,
   });
 
@@ -131,14 +134,17 @@ export default function MascotStage({
 
   return (
     <div
-      className="absolute bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-end"
+      className={`absolute bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-end ${
+        splashActive ? 'opacity-0' : 'opacity-100'
+      }`}
+      aria-hidden={splashActive || undefined}
       aria-label="Thankan Chettan mascot area"
     >
       {/* Speech Bubble positioned to the left of Thankan Chettan, pointing toward his mouth */}
       <div className="absolute right-[calc(100%+6px)] top-[6px] pointer-events-none">
         <SpeechBubble
           text={activeText}
-          visible={bubbleVisible}
+          visible={bubbleVisible && !splashActive}
           reducedMotion={reducedMotion}
           isPaused={isHiddenBySystem}
           onTypingStateChange={setIsTyping}
@@ -147,12 +153,17 @@ export default function MascotStage({
       </div>
 
       {/* Responsive full-body Thankan Chettan anchored directly above the + button */}
-      <div className="relative w-[64px] h-[128px] min-[380px]:w-[72px] min-[380px]:h-[144px] min-[430px]:w-[80px] min-[430px]:h-[160px] md:w-[84px] md:h-[168px] shrink-0">
+      <div
+        ref={mascotAnchorRef}
+        className="relative w-[64px] h-[128px] min-[380px]:w-[72px] min-[380px]:h-[144px] min-[430px]:w-[80px] min-[430px]:h-[160px] md:w-[84px] md:h-[168px] shrink-0"
+      >
         <button
           type="button"
           onClick={handleTapMascot}
           aria-label="Tap Thankan Chettan (തങ്കൻ ചേട്ടൻ) for another dialogue"
-          className="pointer-events-auto w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B08] rounded-xl"
+          className={`${
+            splashActive ? 'pointer-events-none' : 'pointer-events-auto'
+          } w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B08] rounded-xl`}
         >
           <ThankanChettan2D
             src={activeSrc}
@@ -162,7 +173,7 @@ export default function MascotStage({
         </button>
 
         {/* Unobtrusive dismissal control outside the speech bubble */}
-        {animState !== 'entering' && animState !== 'exiting' && (
+        {!splashActive && animState !== 'entering' && animState !== 'exiting' && (
           <button
             type="button"
             onClick={handleDismiss}

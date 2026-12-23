@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import BottomNav from '@/components/layout/BottomNav';
 import Toast from '@/components/ui/Toast';
 import AnalyticsView from '@/features/analytics/AnalyticsView';
@@ -10,8 +10,11 @@ import HistoryView from '@/features/history/HistoryView';
 import MascotStage from '@/features/mascot/MascotStage';
 import { useSarcasmMode } from '@/features/mascot/useSarcasmMode';
 import BudgetSetup from '@/features/settings/BudgetSetup';
+import { shouldPlayDailySplash } from '@/features/splash/utils/splashFrequency';
 import { useTheme } from '@/hooks/useTheme';
 import { useToast } from '@/hooks/useToast';
+
+const SplashScreen = React.lazy(() => import('@/features/splash/components/SplashScreen'));
 
 export default function App() {
   const {
@@ -39,6 +42,8 @@ export default function App() {
   const [editingExpense, setEditingExpense] = useState(null);
   const [quickEditField, setQuickEditField] = useState(null);
   const [mascotEvent, setMascotEvent] = useState(null);
+  const [splashActive, setSplashActive] = useState(() => shouldPlayDailySplash());
+  const mascotAnchorRef = useRef(null);
 
   const emitMascotEvent = (type, expense = null) => {
     setMascotEvent((prev) => ({
@@ -96,6 +101,11 @@ export default function App() {
 
   return (
     <div className="max-w-md mx-auto min-h-screen bg-white dark:bg-[#0D0F14] relative flex flex-col pb-28 transition-colors duration-200">
+      {splashActive && (
+        <Suspense fallback={null}>
+          <SplashScreen onComplete={() => setSplashActive(false)} />
+        </Suspense>
+      )}
       <Toast message={toastMessage} />
 
       {activeTab === 'home' && (
@@ -172,6 +182,8 @@ export default function App() {
                 sarcasmEnabled={sarcasmEnabled}
                 mascotEvent={mascotEvent}
                 isSuppressed={sheetOpen || quickEditField !== null}
+                splashActive={splashActive}
+                mascotAnchorRef={mascotAnchorRef}
               />
             ) : null
           }

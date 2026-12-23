@@ -1,0 +1,19 @@
+@keyframes chayaSplashFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.chaya-splash-fade-in {
+  animation: chayaSplashFadeIn 180ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaya-splash-fade-in {
+    animation: none;
+    opacity: 1;
+  }
+}

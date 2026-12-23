@@ -15,6 +15,7 @@ export function useMascotAnimator({
   mood = 'mood_payday',
   isSpeaking = false,
   isSuppressed = false,
+  splashControlled = false,
   onArrived,
 }) {
   const [dismissed, setDismissed] = useState(false);
@@ -93,7 +94,9 @@ export function useMascotAnimator({
     [clearEntranceTimers, reducedMotion]
   );
 
-  // Initial mount: play session entrance once, lazy-load chaya frames
+  const wasSplashControlledRef = useRef(splashControlled);
+
+  // Initial mount: play session entrance once (unless splash controls initial entrance), lazy-load chaya frames
   useEffect(() => {
     preloadImages(PRELOAD_SOURCES);
     let idleId;
@@ -102,6 +105,17 @@ export function useMascotAnimator({
       idleId = window.requestIdleCallback(() => preloadImages(LAZY_SOURCES));
     } else {
       lazyTimer = setTimeout(() => preloadImages(LAZY_SOURCES), 450);
+    }
+
+    if (splashControlled) {
+      sessionEntrancePlayed = true;
+      setAnimState('idle');
+      return () => {
+        if (idleId && typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(idleId);
+        }
+        if (lazyTimer) clearTimeout(lazyTimer);
+      };
     }
 
     let cleanupEntrance;
@@ -118,7 +132,19 @@ export function useMascotAnimator({
       }
       if (lazyTimer) clearTimeout(lazyTimer);
     };
-  }, [runEntranceSequence]);
+  }, [runEntranceSequence, splashControlled]);
+
+  // Trigger context-aware financial dialogue briefly after splash hands off to dashboard
+  useEffect(() => {
+    if (wasSplashControlledRef.current && !splashControlled) {
+      wasSplashControlledRef.current = false;
+      const handoffTimer = setTimeout(() => {
+        onArrivedRef.current?.();
+      }, 220);
+      return () => clearTimeout(handoffTimer);
+    }
+    return undefined;
+  }, [splashControlled]);
 
   // Background visibility, reduced-motion, and mobile virtual-keyboard listeners
   useEffect(() => {
@@ -181,7 +207,8 @@ export function useMascotAnimator({
     runEntranceSequence(true);
   }, [runEntranceSequence]);
 
-  const paused = dismissed || isSuppressed || isHidden || keyboardOpen || reducedMotion;
+  const paused =
+    dismissed || isSuppressed || splashControlled || isHidden || keyboardOpen || reducedMotion;
 
   // Natural blinking every 4-7s (only when idle)
   useEffect(() => {
