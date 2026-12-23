@@ -6,15 +6,20 @@ import { useSplashSequence } from '@/features/splash/hooks/useSplashSequence';
 import '@/features/splash/styles/splash.css';
 
 export default function SplashScreen({ onComplete }) {
-  const { phase, handleAssetReady, handleAssetError, skipSplash } = useSplashSequence({
-    onComplete,
-  });
+  const {
+    phase,
+    mode,
+    handleAnimatedReady,
+    handleAnimatedError,
+    handleFallbackError,
+    skipSplash,
+  } = useSplashSequence({ onComplete });
 
-  if (phase === 'done') {
+  if (phase === 'dashboard-ready') {
     return null;
   }
 
-  const isFading = phase === 'fading';
+  const isExiting = phase === 'splash-exiting';
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
@@ -31,7 +36,7 @@ export default function SplashScreen({ onComplete }) {
       onClick={skipSplash}
       onKeyDown={handleKeyDown}
       className={`fixed inset-0 z-50 flex items-center justify-center bg-[#FAF8F5] dark:bg-[#111318] cursor-pointer focus:outline-none overflow-hidden transition-opacity duration-250 ease-out ${
-        isFading ? 'opacity-0 pointer-events-none' : 'chaya-splash-fade-in'
+        isExiting ? 'opacity-0 pointer-events-none' : 'chaya-splash-fade-in'
       }`}
     >
       {/* Single vertically centered composition */}
@@ -66,8 +71,10 @@ export default function SplashScreen({ onComplete }) {
           />
 
           <SplashMascot
-            onReady={handleAssetReady}
-            onError={handleAssetError}
+            mode={mode}
+            onAnimatedReady={handleAnimatedReady}
+            onAnimatedError={handleAnimatedError}
+            onFallbackError={handleFallbackError}
           />
         </div>
       </div>

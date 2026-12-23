@@ -96,15 +96,19 @@ export function useMascotAnimator({
 
   const wasSplashControlledRef = useRef(splashControlled);
 
-  // Initial mount: play session entrance once (unless splash controls initial entrance), lazy-load chaya frames
+  // Defer non-active expression & chaya preloading until browser is idle so startup paint is unblocked
   useEffect(() => {
-    preloadImages(PRELOAD_SOURCES);
     let idleId;
     let lazyTimer;
+    const warmMascotAssets = () => {
+      preloadImages(PRELOAD_SOURCES);
+      preloadImages(LAZY_SOURCES);
+    };
+
     if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(() => preloadImages(LAZY_SOURCES));
+      idleId = window.requestIdleCallback(warmMascotAssets);
     } else {
-      lazyTimer = setTimeout(() => preloadImages(LAZY_SOURCES), 450);
+      lazyTimer = setTimeout(warmMascotAssets, 800);
     }
 
     if (splashControlled) {

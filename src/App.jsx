@@ -1,20 +1,20 @@
-import React, { Suspense, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import BottomNav from '@/components/layout/BottomNav';
 import Toast from '@/components/ui/Toast';
-import AnalyticsView from '@/features/analytics/AnalyticsView';
-import QuickEditModal from '@/features/budget/QuickEditModal';
 import { useBudgetStore } from '@/features/budget/hooks/useBudgetStore';
 import BudgetHome from '@/features/dashboard/BudgetHome';
-import ExpenseSheet from '@/features/expenses/ExpenseSheet';
-import HistoryView from '@/features/history/HistoryView';
 import MascotStage from '@/features/mascot/MascotStage';
 import { useSarcasmMode } from '@/features/mascot/useSarcasmMode';
-import BudgetSetup from '@/features/settings/BudgetSetup';
-import { shouldPlayDailySplash } from '@/features/splash/utils/splashFrequency';
+import SplashScreen from '@/features/splash/components/SplashScreen';
+import { shouldPlaySplash } from '@/features/splash/utils/splashFrequency';
 import { useTheme } from '@/hooks/useTheme';
 import { useToast } from '@/hooks/useToast';
 
-const SplashScreen = React.lazy(() => import('@/features/splash/components/SplashScreen'));
+const AnalyticsView = React.lazy(() => import('@/features/analytics/AnalyticsView'));
+const HistoryView = React.lazy(() => import('@/features/history/HistoryView'));
+const BudgetSetup = React.lazy(() => import('@/features/settings/BudgetSetup'));
+const ExpenseSheet = React.lazy(() => import('@/features/expenses/ExpenseSheet'));
+const QuickEditModal = React.lazy(() => import('@/features/budget/QuickEditModal'));
 
 export default function App() {
   const {
@@ -42,8 +42,28 @@ export default function App() {
   const [editingExpense, setEditingExpense] = useState(null);
   const [quickEditField, setQuickEditField] = useState(null);
   const [mascotEvent, setMascotEvent] = useState(null);
-  const [splashActive, setSplashActive] = useState(() => shouldPlayDailySplash());
+  const [splashActive, setSplashActive] = useState(() => shouldPlaySplash());
   const mascotAnchorRef = useRef(null);
+
+  // Preload ExpenseSheet during idle after dashboard mounts so + Add stays instant
+  useEffect(() => {
+    let idleId;
+    let timer;
+    const warm = () => {
+      import('@/features/expenses/ExpenseSheet').catch(() => {});
+    };
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(warm);
+    } else {
+      timer = setTimeout(warm, 800);
+    }
+    return () => {
+      if (idleId && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   const emitMascotEvent = (type, expense = null) => {
     setMascotEvent((prev) => ({
@@ -102,9 +122,7 @@ export default function App() {
   return (
     <div className="max-w-md mx-auto min-h-screen bg-white dark:bg-[#0D0F14] relative flex flex-col pb-28 transition-colors duration-200">
       {splashActive && (
-        <Suspense fallback={null}>
-          <SplashScreen onComplete={() => setSplashActive(false)} />
-        </Suspense>
+        <SplashScreen onComplete={() => setSplashActive(false)} />
       )}
       <Toast message={toastMessage} />
 
@@ -126,46 +144,52 @@ export default function App() {
       )}
 
       {activeTab === 'analytics' && (
-        <AnalyticsView
-          selectedMonthKey={selectedMonthKey}
-          metrics={metrics}
-          isDark={isDark}
-          onToggleTheme={toggleTheme}
-          onSelectMonth={setSelectedMonthKey}
-          onOpenSetup={() => setActiveTab('setup')}
-          onSeeAllHistory={() => setActiveTab('history')}
-        />
+        <Suspense fallback={null}>
+          <AnalyticsView
+            selectedMonthKey={selectedMonthKey}
+            metrics={metrics}
+            isDark={isDark}
+            onToggleTheme={toggleTheme}
+            onSelectMonth={setSelectedMonthKey}
+            onOpenSetup={() => setActiveTab('setup')}
+            onSeeAllHistory={() => setActiveTab('history')}
+          />
+        </Suspense>
       )}
 
       {activeTab === 'history' && (
-        <HistoryView
-          selectedMonthKey={selectedMonthKey}
-          metrics={metrics}
-          isDark={isDark}
-          onToggleTheme={toggleTheme}
-          onSelectMonth={setSelectedMonthKey}
-          onOpenSetup={() => setActiveTab('setup')}
-          onEditExpense={handleOpenEdit}
-        />
+        <Suspense fallback={null}>
+          <HistoryView
+            selectedMonthKey={selectedMonthKey}
+            metrics={metrics}
+            isDark={isDark}
+            onToggleTheme={toggleTheme}
+            onSelectMonth={setSelectedMonthKey}
+            onOpenSetup={() => setActiveTab('setup')}
+            onEditExpense={handleOpenEdit}
+          />
+        </Suspense>
       )}
 
       {activeTab === 'setup' && (
-        <BudgetSetup
-          settings={settings}
-          categories={categories}
-          expenses={expenses}
-          selectedMonthKey={selectedMonthKey}
-          savedMonthKeys={savedMonthKeys}
-          onBack={() => setActiveTab('home')}
-          onUpdateSettings={updateSettings}
-          onAddCategory={addCategory}
-          onRemoveCategory={removeCategory}
-          onSelectMonthAndGoHome={(mk) => {
-            handleSelectMonth(mk);
-            setActiveTab('home');
-          }}
-          onResetCurrentMonth={handleResetCurrentMonth}
-        />
+        <Suspense fallback={null}>
+          <BudgetSetup
+            settings={settings}
+            categories={categories}
+            expenses={expenses}
+            selectedMonthKey={selectedMonthKey}
+            savedMonthKeys={savedMonthKeys}
+            onBack={() => setActiveTab('home')}
+            onUpdateSettings={updateSettings}
+            onAddCategory={addCategory}
+            onRemoveCategory={removeCategory}
+            onSelectMonthAndGoHome={(mk) => {
+              handleSelectMonth(mk);
+              setActiveTab('home');
+            }}
+            onResetCurrentMonth={handleResetCurrentMonth}
+          />
+        </Suspense>
       )}
 
       {activeTab !== 'setup' && (
@@ -190,26 +214,34 @@ export default function App() {
         />
       )}
 
-      <ExpenseSheet
-        isOpen={sheetOpen}
-        expenseToEdit={editingExpense}
-        categories={categories}
-        selectedMonthKey={selectedMonthKey}
-        onClose={() => {
-          setSheetOpen(false);
-          setEditingExpense(null);
-        }}
-        onSave={handleSaveExpense}
-        onDelete={handleDeleteExpense}
-        onAddCategory={addCategory}
-      />
+      {sheetOpen && (
+        <Suspense fallback={null}>
+          <ExpenseSheet
+            isOpen={sheetOpen}
+            expenseToEdit={editingExpense}
+            categories={categories}
+            selectedMonthKey={selectedMonthKey}
+            onClose={() => {
+              setSheetOpen(false);
+              setEditingExpense(null);
+            }}
+            onSave={handleSaveExpense}
+            onDelete={handleDeleteExpense}
+            onAddCategory={addCategory}
+          />
+        </Suspense>
+      )}
 
-      <QuickEditModal
-        field={quickEditField}
-        value={quickEditField ? settings[quickEditField] : 0}
-        onClose={() => setQuickEditField(null)}
-        onSave={handleQuickEditSave}
-      />
+      {quickEditField !== null && (
+        <Suspense fallback={null}>
+          <QuickEditModal
+            field={quickEditField}
+            value={quickEditField ? settings[quickEditField] : 0}
+            onClose={() => setQuickEditField(null)}
+            onSave={handleQuickEditSave}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

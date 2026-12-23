@@ -36,10 +36,10 @@
 - Anchored Thankan Chettan directly above the `+` button in `BottomNav.jsx` with responsive sizing (`128px–168px` container height), once-per-session 4-stage entrance, modal/keyboard suppression, and `prefers-reduced-motion` support.
 - Future additional 2D asset requirements documented: dedicated walking cycle frames for entrance, spectacle-adjustment frames, and subtle head-turn frames.
 
-### Chaya Splash V2 — Stationary Two-Sip Introduction & Daily Frequency (Completed)
-- Replaced the 5s sliding/FLIP splash with **Chaya Splash V2** (`~2400ms` total): stationary centered Thankan Chettan playing a `267.4 KB` browser-native transparent animated WebP (`src/assets/splash/chaya-splash.webp`, `9` frames, `loop=1`) with single-glass liquid progression (`100% → 50% → 0%`) and downward-tail `"Chaya kudichittu nokkam!"` speech bubble.
-- Added once-per-local-day frequency (`paisaevide_splash_last_seen_v1` in `localStorage`) and `React.lazy` code-splitting on `SplashScreen.jsx` so repeat launches on the same day skip the splash and never download `chaya-splash.webp`.
-- Preserved parallel budget store initialization, `350ms` decode timeout fallback, tap/keyboard skip, `prefers-reduced-motion`, and direct dashboard mascot handoff above `+`.
+### Chaya Splash V2 — Stationary Two-Sip Introduction & Session-Instance Lifecycle (Completed)
+- Replaced the 5s sliding/FLIP splash with **Chaya Splash V2** (`~2400ms` total): stationary centered Thankan Chettan playing a browser-native transparent animated WebP (`src/assets/splash/chaya-splash.webp`, `9` frames, `loop=1`) with single-glass liquid progression (`100% → 50% → 0%`) and downward-tail `"Chaya kudichittu nokkam!"` speech bubble.
+- Removed the once-per-day `paisaevide_splash_last_seen_v1` restriction; splash now runs once per fresh application instance (fresh tab, reload, closed-and-reopened PWA) via in-memory state and never replays on background resume, tab switches, or modal/route changes.
+- Added a `1200ms` animation-load timeout falling back to static `thankan-neutral.webp` (`600ms` hold) or direct dashboard reveal if assets fail, keeping `BudgetHome` and `useBudgetStore` initialized in parallel.
 
 ---
 

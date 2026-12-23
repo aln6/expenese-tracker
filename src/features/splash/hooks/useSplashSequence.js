@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CHAYA_SPLASH_TIMINGS } from '@/features/splash/constants/splashTimings';
-import { markSplashSeenToday } from '@/features/splash/utils/splashFrequency';
+import { markSplashCompletedInMemory } from '@/features/splash/utils/splashFrequency';
 
+// States: 'initializing' -> 'splash-active' -> 'splash-exiting' -> 'dashboard-ready'
 export function useSplashSequence({ onComplete }) {
-  const [phase, setPhase] = useState('playing'); // 'playing' | 'fading' | 'done'
-  const [assetReady, setAssetReady] = useState(false);
+  const [phase, setPhase] = useState('initializing');
+  const [mode, setMode] = useState('animated'); // 'animated' | 'static-fallback' | 'none'
 
   const timersRef = useRef([]);
   const completedRef = useRef(false);
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
@@ -20,58 +24,74 @@ export function useSplashSequence({ onComplete }) {
     if (completedRef.current) return;
     completedRef.current = true;
     clearTimers();
-    markSplashSeenToday();
-    setPhase('done');
+    markSplashCompletedInMemory();
+    setPhase('dashboard-ready');
     onCompleteRef.current?.();
   }, [clearTimers]);
 
-  // Mark seen immediately on mount so reloads/StrictMode never re-trigger today
+  const startExitTransition = useCallback(() => {
+    if (completedRef.current) return;
+    setPhase('splash-exiting');
+    const doneTimer = setTimeout(finish, CHAYA_SPLASH_TIMINGS.fadeOutDuration);
+    timersRef.current.push(doneTimer);
+  }, [finish]);
+
+  // If animated chaya-splash.webp doesn't load within 1200ms, fall back to static pose
   useEffect(() => {
-    markSplashSeenToday();
-  }, []);
+    if (phase !== 'initializing' || mode !== 'animated') return undefined;
 
-  // Safety guard: if chaya-splash.webp isn't ready within decodeTimeout (350ms), skip gracefully
+    const loadGuard = setTimeout(() => {
+      if (modeRef.current === 'animated') {
+        setMode('static-fallback');
+        setPhase('splash-active');
+      }
+    }, CHAYA_SPLASH_TIMINGS.animationLoadTimeout);
+
+    return () => clearTimeout(loadGuard);
+  }, [phase, mode]);
+
+  // Drive playback duration once active
   useEffect(() => {
-    if (assetReady) return undefined;
-    const guardTimer = setTimeout(() => {
-      finish();
-    }, CHAYA_SPLASH_TIMINGS.decodeTimeout);
-    return () => clearTimeout(guardTimer);
-  }, [assetReady, finish]);
+    if (phase !== 'splash-active') return undefined;
 
-  // Once asset is ready, run the 2150ms two-sip sequence + 250ms crossfade (~2400ms total)
-  useEffect(() => {
-    if (!assetReady) return undefined;
-    let cancelled = false;
+    const holdDuration =
+      mode === 'animated'
+        ? CHAYA_SPLASH_TIMINGS.sipSequenceDuration
+        : CHAYA_SPLASH_TIMINGS.staticFallbackHold;
 
-    const fadeTimer = setTimeout(() => {
-      if (cancelled) return;
-      setPhase('fading');
-      const doneTimer = setTimeout(() => {
-        if (!cancelled) finish();
-      }, CHAYA_SPLASH_TIMINGS.fadeOutDuration);
-      timersRef.current.push(doneTimer);
-    }, CHAYA_SPLASH_TIMINGS.sipSequenceDuration);
+    const exitTimer = setTimeout(startExitTransition, holdDuration);
+    timersRef.current.push(exitTimer);
 
-    timersRef.current.push(fadeTimer);
     return () => {
-      cancelled = true;
-      clearTimers();
+      clearTimeout(exitTimer);
     };
-  }, [assetReady, clearTimers, finish]);
+  }, [phase, mode, startExitTransition]);
 
-  const handleAssetReady = useCallback(() => {
-    setAssetReady(true);
+  useEffect(() => clearTimers, [clearTimers]);
+
+  const handleAnimatedReady = useCallback(() => {
+    if (completedRef.current) return;
+    setMode('animated');
+    setPhase((prev) => (prev === 'initializing' ? 'splash-active' : prev));
   }, []);
 
-  const handleAssetError = useCallback(() => {
+  const handleAnimatedError = useCallback(() => {
+    if (completedRef.current) return;
+    setMode('static-fallback');
+    setPhase((prev) => (prev === 'initializing' ? 'splash-active' : prev));
+  }, []);
+
+  const handleFallbackError = useCallback(() => {
+    setMode('none');
     finish();
   }, [finish]);
 
   return {
     phase,
-    handleAssetReady,
-    handleAssetError,
+    mode,
+    handleAnimatedReady,
+    handleAnimatedError,
+    handleFallbackError,
     skipSplash: finish,
   };
 }

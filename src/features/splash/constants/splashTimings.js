@@ -1,6 +1,7 @@
 export const CHAYA_SPLASH_TIMINGS = {
-  decodeTimeout: 350,
+  animationLoadTimeout: 1200,
   sipSequenceDuration: 2150,
+  staticFallbackHold: 600,
   fadeOutDuration: 250,
   totalDuration: 2400,
 };

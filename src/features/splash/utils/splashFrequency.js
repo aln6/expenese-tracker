@@ -1,10 +1,9 @@
-import { STORAGE_KEYS } from '@/constants/storage';
-import { getTodayDateStr } from '@/utils/date';
+// Pure in-memory session-instance guard (resets on fresh page load/PWA launch,
+// persists across tab switches, background resumes, bfcache restores, and re-renders)
+let splashCompletedInInstance = false;
 
-let splashTriggeredThisLaunch = false;
-
-export function shouldPlayDailySplash() {
-  if (splashTriggeredThisLaunch) return false;
+export function shouldPlaySplash() {
+  if (splashCompletedInInstance) return false;
   if (
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -12,20 +11,9 @@ export function shouldPlayDailySplash() {
   ) {
     return false;
   }
-  try {
-    const today = getTodayDateStr();
-    const lastSeen = localStorage.getItem(STORAGE_KEYS.SPLASH_LAST_SEEN);
-    return lastSeen !== today;
-  } catch {
-    return false;
-  }
+  return true;
 }
 
-export function markSplashSeenToday() {
-  splashTriggeredThisLaunch = true;
-  try {
-    localStorage.setItem(STORAGE_KEYS.SPLASH_LAST_SEEN, getTodayDateStr());
-  } catch {
-    // Ignore private mode / quota errors
-  }
+export function markSplashCompletedInMemory() {
+  splashCompletedInInstance = true;
 }
