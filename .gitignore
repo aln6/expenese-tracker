@@ -4,6 +4,9 @@ dist/
 .env.local
 .env.*.local
 .impeccable/
+__pycache__/
+*.pyc
+*.pyo
 .DS_Store
 Thumbs.db
 *.log

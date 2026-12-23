@@ -6,12 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "mascot:build": "node scripts/run-blender.mjs",
+    "mascot:verify": "node scripts/verify-glb.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
