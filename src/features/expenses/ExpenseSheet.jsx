@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import BottomSheet from '@/components/ui/BottomSheet';
 import CategorySelector from '@/features/expenses/components/CategorySelector';
 import DateQuickPicker from '@/features/expenses/components/DateQuickPicker';
+import ExpenseSheetMascot from '@/features/expenses/components/ExpenseSheetMascot';
 import { parsePositiveRupeeAmount } from '@/utils/currency';
 import { getTodayDateStr, getYesterdayDateStr } from '@/utils/date';
 
@@ -11,6 +12,9 @@ export default function ExpenseSheet({
   isOpen,
   expenseToEdit,
   categories,
+  expenses = [],
+  settings = null,
+  sarcasmEnabled = true,
   selectedMonthKey,
   onClose,
   onSave,
@@ -86,6 +90,28 @@ export default function ExpenseSheet({
     });
   };
 
+  const footerActions = (
+    <div className="flex flex-col items-center gap-gutter-sm">
+      <button
+        type="submit"
+        form="expense-sheet-form"
+        className="w-full inline-flex items-center justify-center rounded-full bg-light-primary dark:bg-white text-light-on-primary dark:text-[#111111] px-gutter-xl py-gutter-md font-label text-label-lg shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-[0.98] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-white focus-visible:ring-offset-2"
+      >
+        {isEditMode ? 'Update Expense' : 'Save Expense'}
+      </button>
+
+      {isEditMode && (
+        <button
+          type="button"
+          onClick={() => onDelete(expenseToEdit.id)}
+          className="inline-flex items-center justify-center rounded-full px-gutter-lg py-gutter-xs font-label text-label-lg text-light-error dark:text-red-400 hover:bg-light-error-container/50 dark:hover:bg-red-950/40 transition-colors duration-tap-feedback"
+        >
+          Delete Expense
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <BottomSheet
       isOpen={isOpen}
@@ -94,8 +120,24 @@ export default function ExpenseSheet({
       titleId="sheet-title"
       closeLabel="Close expense sheet"
       scrollable
+      footer={footerActions}
+      topSlot={(viewport) => (
+        <ExpenseSheetMascot
+          isOpen={isOpen}
+          isEditMode={isEditMode}
+          viewport={viewport}
+          expenses={expenses}
+          settings={settings}
+          selectedMonthKey={selectedMonthKey}
+          draftAmount={amount}
+          draftCategory={category}
+          draftDate={date}
+          expenseToEdit={expenseToEdit}
+          sarcasmEnabled={sarcasmEnabled}
+        />
+      )}
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-lg">
+      <form id="expense-sheet-form" onSubmit={handleSubmit} className="flex flex-col gap-gutter-lg pb-1">
         {/* Giant Amount Input + Quick-Add Chips */}
         <div className="flex flex-col items-center justify-center gap-gutter-md py-gutter-xs">
           <label htmlFor="expense-amount-input" className="sr-only">
@@ -113,11 +155,16 @@ export default function ExpenseSheet({
               autoFocus
               id="expense-amount-input"
               type="number"
-              inputMode="numeric"
+              inputMode="decimal"
               min="1"
-              step="1"
+              step="any"
               placeholder="0"
               value={amount}
+              onKeyDown={(e) => {
+                if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
+                  e.preventDefault();
+                }
+              }}
               onChange={(e) => {
                 setAmount(e.target.value);
                 if (error) setError('');
@@ -173,28 +220,13 @@ export default function ExpenseSheet({
             type="text"
             placeholder="Add a note (optional)... e.g., Lunch & tea"
             value={note}
+            onFocus={(e) => {
+              const el = e.currentTarget;
+              setTimeout(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 120);
+            }}
             onChange={(e) => setNote(e.target.value)}
             className="w-full rounded-md border border-light-outline-variant dark:border-[#2A2F3A] bg-light-surface-container-low dark:bg-[#222630] px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface dark:text-[#F3F4F6] placeholder:text-light-on-surface-variant dark:placeholder:text-[#6B7280] focus:border-light-primary dark:focus:border-white focus:outline-none"
           />
-        </div>
-
-        <div className="flex flex-col items-center gap-gutter-sm pt-gutter-xs">
-          <button
-            type="submit"
-            className="w-full inline-flex items-center justify-center rounded-full bg-light-primary dark:bg-white text-light-on-primary dark:text-[#111111] px-gutter-xl py-gutter-md font-label text-label-lg shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-[0.98] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-white focus-visible:ring-offset-2"
-          >
-            {isEditMode ? 'Update Expense' : 'Save Expense'}
-          </button>
-
-          {isEditMode && (
-            <button
-              type="button"
-              onClick={() => onDelete(expenseToEdit.id)}
-              className="inline-flex items-center justify-center rounded-full px-gutter-lg py-gutter-xs font-label text-label-lg text-light-error dark:text-red-400 hover:bg-light-error-container/50 dark:hover:bg-red-950/40 transition-colors duration-tap-feedback"
-            >
-              Delete Expense
-            </button>
-          )}
         </div>
       </form>
     </BottomSheet>

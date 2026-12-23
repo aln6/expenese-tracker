@@ -33,12 +33,12 @@ PaisaEvide? is a local-first React 18 + Vite + Tailwind CSS application for mont
     │   ├── analytics/              # Proportional glassmorphic bubble breakdown + analyticsCalculations
     │   ├── budget/                 # QuickEditModal + useBudgetStore + budgetCalculations
     │   ├── dashboard/              # BudgetHome + HeroBalanceCard
-    │   ├── expenses/               # ExpenseSheet, CategorySelector, DateQuickPicker, ExpenseRow, expenseUtils
+    │   ├── expenses/               # ExpenseSheet, ExpenseSheetMascot, CategorySelector, DateQuickPicker, ExpenseRow, expenseUtils
     │   ├── history/                # HistoryView with category filter pills
-    │   ├── mascot/                 # MascotStage, ThankanChettan2D, SpeechBubble, useMascotAnimator, useSarcasmMode, sarcasmLines, mascotMood, preserved UncleModel
+    │   ├── mascot/                 # MascotStage, ThankanChettan2D, SpeechBubble, useMascotAnimator, expenseProjection, expenseDialogueEngine, dialogueEngine
     │   ├── settings/               # BudgetSetup, CategoryManagerCard, SavedMonthsCard
-    │   └── splash/                 # Chaya Splash V2 (lazy-loaded SplashScreen, SplashMascot, useSplashSequence, splashFrequency, splashTimings)
-    ├── hooks/                      # App-level hooks (useTheme, useToast)
+    │   └── splash/                 # Chaya Splash V2 (SplashScreen, SplashMascot, useSplashSequence, splashFrequency, splashTimings)
+    ├── hooks/                      # App-level hooks (useTheme, useToast, useVisualViewport)
     ├── styles/                     # Global stylesheet & Tailwind layers (index.css)
     ├── utils/                      # Shared pure utilities (currency.js, date.js, budget.js storage)
     ├── App.jsx                     # Root application shell

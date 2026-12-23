@@ -41,6 +41,11 @@
 - Removed the once-per-day `paisaevide_splash_last_seen_v1` restriction; splash now runs once per fresh application instance (fresh tab, reload, closed-and-reopened PWA) via in-memory state and never replays on background resume, tab switches, or modal/route changes.
 - Added a `1200ms` animation-load timeout falling back to static `thankan-neutral.webp` (`600ms` hold) or direct dashboard reveal if assets fail, keeping `BudgetHome` and `useBudgetStore` initialized in parallel.
 
+### Keyboard-Aware Bottom Sheets & Interactive Expense Mascot (Completed)
+- Added `src/hooks/useVisualViewport.js` (`visualViewport.height`, `visualViewport.offsetTop`, `rAF`-batched resize/scroll listeners) and updated `src/components/ui/BottomSheet.jsx` with pinned header, independently scrollable form body, pinned footer, and `topSlot` support.
+- Updated `ExpenseSheet.jsx` (`inputMode="decimal"`, pinned Save/Delete footer, note `scrollIntoView`) and `QuickEditModal.jsx` (`scrollable`) so native mobile keyboards never obscure form controls or Save actions.
+- Added `ExpenseSheetMascot.jsx`, `expenseProjection.js`, and `expenseDialogueEngine.js` so Thankan Chettan stands on the top-right edge of the expense sheet (`100–116px`), hides cleanly when vertical space is `< 540px`, and reacts with `700ms`-debounced projected financial accuracy (including non-double-counted edits).
+
 ---
 
 ## Upcoming: Phase 05 — Storage Resilience, Three.js Optimization & Bundle Splitting

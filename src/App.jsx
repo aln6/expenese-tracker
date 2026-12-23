@@ -220,6 +220,9 @@ export default function App() {
             isOpen={sheetOpen}
             expenseToEdit={editingExpense}
             categories={categories}
+            expenses={expenses}
+            settings={settings}
+            sarcasmEnabled={sarcasmEnabled}
             selectedMonthKey={selectedMonthKey}
             onClose={() => {
               setSheetOpen(false);

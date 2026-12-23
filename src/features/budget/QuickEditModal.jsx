@@ -44,6 +44,7 @@ export default function QuickEditModal({ field, value, onClose, onSave }) {
       title={config ? `Edit ${config.title}` : ''}
       titleId="quick-edit-title"
       closeLabel={config ? `Close ${config.title} editor` : 'Close'}
+      scrollable
     >
       {config && (
         <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-lg">

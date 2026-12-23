@@ -725,4 +725,30 @@ export const DIALOGUE_TEMPLATES = [
     mode: 'polite',
     text: () => `This month's expenses have been cleared.`,
   },
+
+  // Post-save confirmations (used after actual save when non-critical)
+  {
+    id: 'saved_confirm_s1',
+    contexts: ['healthy_budget', 'increasing_spending', 'salary_untouched'],
+    events: ['expense_added', 'expense_edited'],
+    requiredFields: ['expenseAmount'],
+    mode: 'sarcastic',
+    text: () => `Aa, kanakkil ezhuthiyittundu.`,
+  },
+  {
+    id: 'saved_confirm_s2',
+    contexts: ['healthy_budget', 'increasing_spending'],
+    events: ['expense_added', 'expense_edited'],
+    requiredFields: ['expenseAmount'],
+    mode: 'sarcastic',
+    text: () => `Sheri, ithum kanakkil pettu.`,
+  },
+  {
+    id: 'saved_confirm_s3',
+    contexts: ['healthy_budget', 'increasing_spending'],
+    events: ['expense_edited'],
+    requiredFields: ['expenseAmount'],
+    mode: 'sarcastic',
+    text: () => `Kanakku correct aakkiyittundu.`,
+  },
 ];
