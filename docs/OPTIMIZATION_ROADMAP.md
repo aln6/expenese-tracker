@@ -25,6 +25,17 @@
 - Separated pure calculation, formatting, and date logic into `src/utils/currency.js`, `src/utils/date.js`, `src/features/budget/utils/budgetCalculations.js`, `src/features/analytics/utils/analyticsCalculations.js`, `src/features/expenses/utils/expenseUtils.js`, and `src/features/mascot/utils/mascotMood.js`.
 - Documented all formulas and open financial decisions in `docs/FINANCIAL_RULES.md` and verified 20 deterministic edge cases.
 
+### Mascot Stabilization — Geometry, Parenting & Camera Repair (Completed)
+- Fixed `scripts/blender/build_mascot.py` bone parenting (`parent_set(type="BONE", keep_transform=True)`), `arm_R` → `arm.R` parenting, `strip.extrapolation = "NOTHING"`, neutral rest pose at frame `0`, added `shirt_shoulders` + `eye_white_L`/`R`, and updated `UncleModel.jsx` camera (`FOV = 34`, `position = (0, 0.86, 3.15)`, `lookAt = (0, 0.82, 0)`).
+- Updated GLB baseline: `460.3 KB`, `50` meshes, `5` animations, `5` morph targets.
+
+### Thankan Chettan — Full-Body Animated 2D Mascot & Experience Refinement (Completed)
+- Renamed mascot to **Thankan Chettan (തങ്കൻ ചേട്ടൻ)** with `thankan-*.webp` (`512×1024`) full-body transparent assets (head to brown leather sandals) and isolated Three.js (`UncleModel.jsx`) out of the active bundle (`index-*.js` reduced to `~213 KB`).
+- Implemented `ThankanChettan2D.jsx`, `SpeechBubble.jsx` (Option B theme-adaptive SVG-tail bubble with `w-max max-w-[min(240px,calc(100vw-118px))]`, `Intl.Segmenter` grapheme-safe typewriter, and 6.8s post-type auto-dismiss), and `useMascotAnimator.js` state machine (`hidden`, `entering`, `idle`, `speaking`, `blinking`, `drinking`, `reacting`, `exiting`).
+- Built deterministic context-aware dialogue engine (`dialogueContext.js`, `dialogueTemplates.js`, `dialogueEngine.js`) consuming live `calculateMonthMetrics` and interaction events (`app_open`, `tap`, `expense_added`, `expense_edited`, `expense_deleted`, `salary_updated`, `savings_updated`, `month_changed`) with anti-repeat history.
+- Anchored Thankan Chettan directly above the `+` button in `BottomNav.jsx` with responsive sizing (`128px–168px` container height), once-per-session 4-stage entrance, modal/keyboard suppression, and `prefers-reduced-motion` support.
+- Future additional 2D asset requirements documented: dedicated walking cycle frames for entrance, spectacle-adjustment frames, and subtle head-turn frames.
+
 ---
 
 ## Upcoming: Phase 05 — Storage Resilience, Three.js Optimization & Bundle Splitting

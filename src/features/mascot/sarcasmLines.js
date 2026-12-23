@@ -33,7 +33,7 @@ export const MOOD_LINES = {
   mood_judging: {
     sarcastic: [
       'Appo thodanguvale? Aa coffee valya aavashyam aayirunno?',
-      'Budget tight aavunnundu... Uncle kannu vechittundu tto.',
+      'Budget tight aavunnundu... Thankan Chettan kannu vechittundu tto.',
       'Kurachu control cheyyu mone, month theeraan iniyum divasam undu.',
     ],
     polite: [

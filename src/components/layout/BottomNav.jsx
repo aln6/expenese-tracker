@@ -6,7 +6,7 @@ const NAV_ITEMS = [
   { id: 'history', label: 'History', icon: 'history' },
 ];
 
-export default function BottomNav({ activeTab, onSelectTab, onAddClick }) {
+export default function BottomNav({ activeTab, onSelectTab, onAddClick, mascotSlot = null }) {
   return (
     <div className="fixed bottom-5 left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-30 flex items-center justify-center gap-3 pointer-events-none">
       <nav
@@ -45,16 +45,19 @@ export default function BottomNav({ activeTab, onSelectTab, onAddClick }) {
         })}
       </nav>
 
-      <button
-        type="button"
-        onClick={onAddClick}
-        aria-label="Log new expense"
-        className="pointer-events-auto w-14 h-14 rounded-full shrink-0 flex items-center justify-center bg-[#111111] dark:bg-white text-white dark:text-[#111111] shadow-lg transition-transform duration-tap-feedback ease-tap-feedback active:scale-95 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] dark:focus-visible:ring-white focus-visible:ring-offset-2"
-      >
-        <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
-          add
-        </span>
-      </button>
+      <div className="relative shrink-0">
+        {mascotSlot}
+        <button
+          type="button"
+          onClick={onAddClick}
+          aria-label="Log new expense"
+          className="pointer-events-auto w-14 h-14 rounded-full shrink-0 flex items-center justify-center bg-[#111111] dark:bg-white text-white dark:text-[#111111] shadow-lg transition-transform duration-tap-feedback ease-tap-feedback active:scale-95 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] dark:focus-visible:ring-white focus-visible:ring-offset-2"
+        >
+          <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
+            add
+          </span>
+        </button>
+      </div>
     </div>
   );
 }

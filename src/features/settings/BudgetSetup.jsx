@@ -148,7 +148,7 @@ export default function BudgetSetup({
               </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-[#9CA3AF]">
                 {sarcasmEnabled
-                  ? 'Uncle roasts your spending in Manglish'
+                  ? 'Thankan Chettan roasts your spending in Manglish'
                   : 'Polite & encouraging budget tips'}
               </p>
             </div>

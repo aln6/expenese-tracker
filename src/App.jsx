@@ -38,7 +38,15 @@ export default function App() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
   const [quickEditField, setQuickEditField] = useState(null);
-  const [mascotEntranceSignal, setMascotEntranceSignal] = useState(0);
+  const [mascotEvent, setMascotEvent] = useState(null);
+
+  const emitMascotEvent = (type, expense = null) => {
+    setMascotEvent((prev) => ({
+      type,
+      expense,
+      seq: (prev?.seq || 0) + 1,
+    }));
+  };
 
   const handleOpenAdd = () => {
     setEditingExpense(null);
@@ -51,33 +59,39 @@ export default function App() {
   };
 
   const handleSaveExpense = (payload) => {
+    const isEdit = Boolean(payload.id && expenses.some((e) => e.id === payload.id));
     saveExpense(payload);
     setSheetOpen(false);
     setEditingExpense(null);
+    emitMascotEvent(isEdit ? 'expense_edited' : 'expense_added', payload);
     showToast('Expense saved');
   };
 
   const handleDeleteExpense = (id) => {
+    const deleted = expenses.find((e) => e.id === id) || null;
     deleteExpense(id);
     setSheetOpen(false);
     setEditingExpense(null);
+    emitMascotEvent('expense_deleted', deleted);
     showToast('Expense deleted');
   };
 
   const handleQuickEditSave = (field, numericValue) => {
     updateSettings({ [field]: numericValue });
     setQuickEditField(null);
+    emitMascotEvent(field === 'salary' ? 'salary_updated' : 'savings_updated');
     showToast(field === 'salary' ? 'Salary updated' : 'Savings target updated');
   };
 
   const handleResetCurrentMonth = () => {
     resetCurrentMonth();
+    emitMascotEvent('month_reset');
     showToast('Month expenses cleared');
   };
 
   const handleSelectMonth = (mk) => {
     setSelectedMonthKey(mk);
-    setMascotEntranceSignal((s) => s + 1);
+    emitMascotEvent('month_changed');
   };
 
   return (
@@ -85,27 +99,20 @@ export default function App() {
       <Toast message={toastMessage} />
 
       {activeTab === 'home' && (
-        <>
-          <BudgetHome
-            selectedMonthKey={selectedMonthKey}
-            settings={settings}
-            metrics={metrics}
-            isDark={isDark}
-            onToggleTheme={toggleTheme}
-            onSelectMonth={handleSelectMonth}
-            onOpenSetup={() => setActiveTab('setup')}
-            onQuickEditSalary={() => setQuickEditField('salary')}
-            onQuickEditSavings={() => setQuickEditField('savingsTarget')}
-            onAddExpense={handleOpenAdd}
-            onSeeAllHistory={() => setActiveTab('history')}
-            onEditExpense={handleOpenEdit}
-          />
-          <MascotStage
-            budgetMetrics={metrics}
-            sarcasmEnabled={sarcasmEnabled}
-            entranceSignal={mascotEntranceSignal}
-          />
-        </>
+        <BudgetHome
+          selectedMonthKey={selectedMonthKey}
+          settings={settings}
+          metrics={metrics}
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+          onSelectMonth={handleSelectMonth}
+          onOpenSetup={() => setActiveTab('setup')}
+          onQuickEditSalary={() => setQuickEditField('salary')}
+          onQuickEditSavings={() => setQuickEditField('savingsTarget')}
+          onAddExpense={handleOpenAdd}
+          onSeeAllHistory={() => setActiveTab('history')}
+          onEditExpense={handleOpenEdit}
+        />
       )}
 
       {activeTab === 'analytics' && (
@@ -156,6 +163,18 @@ export default function App() {
           activeTab={activeTab}
           onSelectTab={setActiveTab}
           onAddClick={handleOpenAdd}
+          mascotSlot={
+            activeTab === 'home' ? (
+              <MascotStage
+                settings={settings}
+                budgetMetrics={metrics}
+                selectedMonthKey={selectedMonthKey}
+                sarcasmEnabled={sarcasmEnabled}
+                mascotEvent={mascotEvent}
+                isSuppressed={sheetOpen || quickEditField !== null}
+              />
+            ) : null
+          }
         />
       )}
 

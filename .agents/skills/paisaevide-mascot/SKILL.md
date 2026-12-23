@@ -1,19 +1,18 @@
 ---
 name: paisaevide-mascot
 description: >-
-  Maintain the PaisaEvide? 3D Malayali uncle mascot (public/models/paisaevide-uncle.glb),
-  Blender generation script (scripts/blender/build_mascot.py), Three.js rendering
-  (UncleModel.jsx, MascotStage.jsx), animations, morph targets, and Malayalam/Manglish dialogue.
+  Maintain the PaisaEvide? Malayali mascot Thankan Chettan (തങ്കൻ ചേട്ടൻ): active
+  full-body 2D WebP assets (src/assets/mascot/, ThankanChettan2D.jsx, SpeechBubble.jsx,
+  useMascotAnimator.js, MascotStage.jsx), Malayalam/Manglish dialogue, and the preserved
+  legacy 3D Blender/Three.js pipeline (public/models/paisaevide-uncle.glb, UncleModel.jsx).
 ---
 
 # PaisaEvide? Mascot Maintenance Skill
 
 Use this skill whenever working on:
-- The PaisaEvide? mascot's appearance, geometry, materials, or lighting.
-- Blender model generation (`scripts/blender/build_mascot.py`, `scripts/run-blender.mjs`, `scripts/verify-glb.mjs`).
-- GLB assets (`public/models/paisaevide-uncle.glb`).
-- Three.js rendering, `GLTFLoader`, `AnimationMixer`, morph targets, or WebGL fallback (`src/features/mascot/UncleModel.jsx`, `src/features/mascot/MascotStage.jsx`).
-- Mascot mood states, facial expressions, and Manglish/polite dialogue (`src/features/mascot/sarcasmLines.js`, `src/features/mascot/useSarcasmMode.js`).
+- **Thankan Chettan (തങ്കൻ ചേട്ടൻ)** — active 2D mascot appearance, full-body WebPs (`src/assets/mascot/`), `ThankanChettan2D.jsx`, `SpeechBubble.jsx`, `useMascotAnimator.js`, and `MascotStage.jsx`.
+- Mascot mood states, context-aware dialogue engine, and Manglish/polite templates (`src/features/mascot/utils/dialogueContext.js`, `src/features/mascot/constants/dialogueTemplates.js`, `src/features/mascot/utils/dialogueEngine.js`, `src/features/mascot/sarcasmLines.js`, `src/features/mascot/useSarcasmMode.js`, `src/features/mascot/utils/mascotMood.js`).
+- Preserved legacy 3D Blender/Three.js pipeline (`scripts/blender/build_mascot.py`, `scripts/run-blender.mjs`, `scripts/verify-glb.mjs`, `public/models/paisaevide-uncle.glb`, `src/features/mascot/UncleModel.jsx`).
 
 ## Supporting References
 

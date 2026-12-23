@@ -27,7 +27,7 @@ All packages in `package.json` are actively used; no unused npm dependencies wer
 - **Warning:** Vite emitted a chunk-size warning (`> 500 kB`) because `three` and `GLTFLoader` are statically imported in the main bundle.
 
 ### Significant Assets
-- `public/models/paisaevide-uncle.glb`: `405.2 KB` (`0.40 MB`, 47 meshes, 5 animations, 5 morph targets)
+- `public/models/paisaevide-uncle.glb`: `460.3 KB` (`0.45 MB`, 50 meshes, 5 animations, 5 morph targets — updated after bone-parenting, NLA rest-pose, and camera framing fix)
 - `public/references/character-expression.png`: `5.33 MB` *(copied into `dist/references/` unnecessarily)*
 - `public/references/character-sheet.png`: `4.44 MB` *(copied into `dist/references/` unnecessarily)*
 - `public/logo.png`: `365.8 KB` *(source mark, not referenced by `index.html` or `manifest.json`)*

@@ -6,5 +6,5 @@
 4. **WebGL Context Loss & Fallback**: Handle `webglcontextlost` / `webglcontextrestored` and retain the 2D fallback UI (`UncleModel.jsx`) when WebGL initialization or GLB loading fails.
 5. **Visibility & Reduced Motion**: Pause or throttle `requestAnimationFrame` when `document.hidden` is true, and respect `prefers-reduced-motion` when optimizing runtime motion.
 6. **Lazy Loading**: Prefer `React.lazy` + `Suspense` for `UncleModel.jsx` (and/or Vite chunk splitting for `three`) in future optimization phases so the initial mobile bundle stays lean.
-7. **GLB Size Budget**: Keep `public/models/paisaevide-uncle.glb` under **2 MB** (`npm run mascot:verify`; current baseline `405.2 KB`).
+7. **GLB Size Budget**: Keep `public/models/paisaevide-uncle.glb` under **2 MB** (`npm run mascot:verify`; current baseline `460.3 KB`, `50` meshes, `5` animations, `5` morph targets).
 8. **Blender CLI Path**: `npm run mascot:build` runs `scripts/run-blender.mjs`, which checks `BLENDER_PATH`, `blender` on `PATH`, and `D:\Game\Blender\blender.exe`.

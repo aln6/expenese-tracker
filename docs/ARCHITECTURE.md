@@ -2,7 +2,7 @@
 
 ## Overview
 
-PaisaEvide? is a local-first React 18 + Vite + Tailwind CSS application for monthly Indian Rupee (`₹`) budgeting, featuring a Three.js (`three` + `GLTFLoader`) 3D Malayali uncle mascot (`public/models/paisaevide-uncle.glb`).
+PaisaEvide? is a local-first React 18 + Vite + Tailwind CSS application for monthly Indian Rupee (`₹`) budgeting, featuring the animated 2D Malayali mascot **Thankan Chettan (തങ്കൻ ചേട്ടൻ)** (`src/assets/mascot/`), with the legacy Three.js 3D pipeline (`public/models/paisaevide-uncle.glb`) preserved for future Mascot V2 development.
 
 ---
 
@@ -21,7 +21,9 @@ PaisaEvide? is a local-first React 18 + Vite + Tailwind CSS application for mont
 │   ├── run-blender.mjs             # Cross-platform Blender CLI resolver (checks D:\Game\Blender\blender.exe)
 │   └── verify-glb.mjs              # glTF 2.0 binary inspector (size, meshes, animations, morphs)
 └── src/
-    ├── assets/branding/            # Source branding artwork (not served as public URL)
+    ├── assets/
+    │   ├── branding/               # Source branding artwork (not served as public URL)
+    │   └── mascot/                 # Active 2D full-body Thankan Chettan transparent WebPs (512x1024)
     ├── components/
     │   ├── common/                 # Reusable domain-agnostic UI primitives (CategoryIcon)
     │   ├── layout/                 # Shared navigation & header chrome (TopHeader, BottomNav)
@@ -33,7 +35,7 @@ PaisaEvide? is a local-first React 18 + Vite + Tailwind CSS application for mont
     │   ├── dashboard/              # BudgetHome + HeroBalanceCard
     │   ├── expenses/               # ExpenseSheet, CategorySelector, DateQuickPicker, ExpenseRow, expenseUtils
     │   ├── history/                # HistoryView with category filter pills
-    │   ├── mascot/                 # MascotStage, UncleModel, useSarcasmMode, sarcasmLines, mascotMood
+    │   ├── mascot/                 # MascotStage, ThankanChettan2D, SpeechBubble, useMascotAnimator, useSarcasmMode, sarcasmLines, mascotMood, preserved UncleModel
     │   └── settings/               # BudgetSetup, CategoryManagerCard, SavedMonthsCard
     ├── hooks/                      # App-level hooks (useTheme, useToast)
     ├── styles/                     # Global stylesheet & Tailwind layers (index.css)

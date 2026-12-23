@@ -244,7 +244,7 @@ def build_mascot_parts(mats):
 
     # 3. Kerala Mundu (Off-white #F4F1EC) + Crimson (#9E1B08) & Orange (#E05319) hem + vertical fold stripe
     parts["mundu"] = add_cylinder(
-        "mundu_tube", 0.205, 0.78, (0, 0, 0.54), vertices=28, mat=mats["fabric"]
+        "mundu_tube", 0.205, 0.80, (0, 0, 0.54), vertices=28, mat=mats["fabric"]
     )
     parts["mundu_stripe_crimson"] = add_cylinder(
         "mundu_border_crimson", 0.208, 0.032, (0, 0, 0.19), vertices=28, mat=mats["crimson"]
@@ -253,18 +253,21 @@ def build_mascot_parts(mats):
         "mundu_border_orange", 0.208, 0.020, (0, 0, 0.16), vertices=28, mat=mats["orange"]
     )
     parts["mundu_vert_crimson"] = add_cube(
-        "mundu_vertical_crimson", 1.0, (0.072, -0.203, 0.54), scale=(0.014, 0.010, 0.76), mat=mats["crimson"]
+        "mundu_vertical_crimson", 1.0, (0.072, -0.203, 0.54), scale=(0.014, 0.010, 0.78), mat=mats["crimson"]
     )
     parts["mundu_vert_orange"] = add_cube(
-        "mundu_vertical_orange", 1.0, (0.088, -0.201, 0.54), scale=(0.010, 0.010, 0.76), mat=mats["orange"]
+        "mundu_vertical_orange", 1.0, (0.088, -0.201, 0.54), scale=(0.010, 0.010, 0.78), mat=mats["orange"]
     )
 
-    # 4. White Half-Sleeve Shirt + Pocket Trim + Clipped Black Pen
+    # 4. White Half-Sleeve Shirt + Rounded Shoulders + Pocket Trim + Clipped Black Pen
     parts["shirt_torso"] = add_cylinder(
-        "shirt_torso", 0.20, 0.44, (0, 0, 1.12), vertices=28, mat=mats["fabric"]
+        "shirt_torso", 0.204, 0.44, (0, 0, 1.09), vertices=28, mat=mats["fabric"]
+    )
+    parts["shirt_shoulders"] = add_uv_sphere(
+        "shirt_shoulders", 0.205, (0, 0, 1.29), scale=(1.04, 0.94, 0.42), mat=mats["fabric"]
     )
     parts["shirt_belly"] = add_uv_sphere(
-        "shirt_belly", 0.215, (0, -0.02, 1.05), scale=(1.02, 0.96, 0.95), mat=mats["fabric"]
+        "shirt_belly", 0.215, (0, -0.02, 1.03), scale=(1.02, 0.96, 0.92), mat=mats["fabric"]
     )
     parts["shirt_collar"] = add_torus(
         "shirt_collar", 0.082, 0.018, (0, 0, 1.335), rotation=(0.1, 0, 0), mat=mats["fabric"]
@@ -284,18 +287,18 @@ def build_mascot_parts(mats):
         "clipped_pen", 0.006, 0.085, (0.064, -0.206, 1.17), vertices=10, mat=mats["ink"]
     )
 
-    # Sleeves & Arms
+    # Sleeves & Arms (connected cleanly from shoulders to hands)
     parts["sleeve_L"] = add_cylinder(
-        "sleeve_L", 0.062, 0.16, (0.24, 0, 1.24), rotation=(0, -0.35, 0), mat=mats["fabric"]
+        "sleeve_L", 0.064, 0.16, (0.24, 0, 1.24), rotation=(0, -0.35, 0), mat=mats["fabric"]
     )
     parts["sleeve_R"] = add_cylinder(
-        "sleeve_R", 0.062, 0.16, (-0.24, 0, 1.24), rotation=(0, 0.35, 0), mat=mats["fabric"]
+        "sleeve_R", 0.064, 0.16, (-0.24, -0.01, 1.24), rotation=(0.15, 0.35, 0), mat=mats["fabric"]
     )
     parts["arm_L"] = add_cylinder(
         "arm_L", 0.044, 0.30, (0.29, -0.02, 1.05), rotation=(0.15, -0.12, 0), mat=mats["skin"]
     )
     parts["arm_R"] = add_cylinder(
-        "arm_R", 0.044, 0.28, (-0.27, -0.08, 1.09), rotation=(0.85, 0.2, 0), mat=mats["skin"]
+        "arm_R", 0.044, 0.26, (-0.24, -0.12, 1.13), rotation=(1.05, 0.15, 0), mat=mats["skin"]
     )
     parts["hand_L"] = add_uv_sphere("hand_L", 0.042, (0.31, -0.05, 0.90), mat=mats["skin"])
     parts["hand_R"] = add_uv_sphere("hand_R", 0.042, (-0.21, -0.22, 1.06), mat=mats["skin"])
@@ -332,8 +335,10 @@ def build_mascot_parts(mats):
     parts["nose"] = add_uv_sphere(
         "nose", 0.022, (0, -0.124, 1.468), scale=(0.95, 1.05, 0.9), mat=mats["skin"]
     )
-    parts["eye_L"] = add_uv_sphere("eye_L", 0.014, (0.042, -0.112, 1.492), mat=mats["ink"])
-    parts["eye_R"] = add_uv_sphere("eye_R", 0.014, (-0.042, -0.112, 1.492), mat=mats["ink"])
+    parts["eye_white_L"] = add_uv_sphere("eye_white_L", 0.017, (0.042, -0.109, 1.492), scale=(1.0, 0.6, 1.0), mat=mats["fabric"])
+    parts["eye_white_R"] = add_uv_sphere("eye_white_R", 0.017, (-0.042, -0.109, 1.492), scale=(1.0, 0.6, 1.0), mat=mats["fabric"])
+    parts["eye_L"] = add_uv_sphere("eye_L", 0.010, (0.042, -0.118, 1.492), mat=mats["ink"])
+    parts["eye_R"] = add_uv_sphere("eye_R", 0.010, (-0.042, -0.118, 1.492), mat=mats["ink"])
     parts["brow_L"] = add_cube(
         "brow_L", 1.0, (0.042, -0.116, 1.522), scale=(0.042, 0.012, 0.011), rotation=(0, 0, -0.08), mat=mats["hair"]
     )
@@ -412,12 +417,12 @@ def setup_armature_and_actions(parts):
     # Parent parts to bones so transforms stay crisp and lightweight
     head_parts = [
         "neck", "head", "hair_cap", "temple_L", "temple_R",
-        "ear_L", "ear_R", "nose", "eye_L", "eye_R", "brow_L", "brow_R",
+        "ear_L", "ear_R", "nose", "eye_white_L", "eye_white_R", "eye_L", "eye_R", "brow_L", "brow_R",
         "mustache_L", "mustache_R",
         "glass_frame_L", "glass_frame_R", "glass_bridge", "glass_arm_L", "glass_arm_R",
     ]
     spine_parts = [
-        "shirt_torso", "shirt_belly", "shirt_collar", "pocket",
+        "shirt_torso", "shirt_shoulders", "shirt_belly", "shirt_collar", "pocket",
         "pocket_trim_crimson", "pocket_trim_orange", "clipped_pen",
         "sleeve_L", "sleeve_R", "arm_L", "hand_L",
     ]
@@ -429,22 +434,24 @@ def setup_armature_and_actions(parts):
         "sandal_L", "sandal_R", "strap_L", "strap_R",
         "foot_L", "foot_R", "ankle_L", "ankle_R",
     ]
-    hand_r_parts = ["arm_R", "hand_R", "chaya_glass", "chaya_liquid"]
+    arm_r_parts = ["arm_R"]
+    hand_r_parts = ["hand_R", "chaya_glass", "chaya_liquid"]
 
     def parent_to_bone(part_names, bone_name):
         for p_name in part_names:
             obj = parts[p_name]
-            obj.parent = arm_obj
-            obj.parent_type = "BONE"
-            obj.parent_bone = bone_name
-            obj.matrix_parent_inverse = (
-                arm_obj.matrix_world @ arm_obj.pose.bones[bone_name].matrix
-            ).inverted()
+            bpy.ops.object.select_all(action="DESELECT")
+            obj.select_set(True)
+            arm_obj.select_set(True)
+            bpy.context.view_layer.objects.active = arm_obj
+            arm_obj.data.bones.active = arm_obj.data.bones[bone_name]
+            bpy.ops.object.parent_set(type="BONE", keep_transform=True)
 
     parent_to_bone(head_parts, "head")
     parent_to_bone(spine_parts, "spine")
     parent_to_bone(hips_parts, "hips")
     parent_to_bone(root_parts, "root")
+    parent_to_bone(arm_r_parts, "arm.R")
     parent_to_bone(hand_r_parts, "hand.R")
 
     # Create NLA Actions
@@ -461,6 +468,7 @@ def setup_armature_and_actions(parts):
         strip = track.strips.new(name, frame_start, action)
         strip.action_frame_start = frame_start
         strip.action_frame_end = frame_end
+        strip.extrapolation = "NOTHING"
         arm_obj.animation_data.action = None
 
     def reset_pose(rig):
@@ -517,11 +525,15 @@ def setup_armature_and_actions(parts):
             head_pb.rotation_euler = rot
             head_pb.keyframe_insert(data_path="rotation_euler", frame=f)
 
-    create_action("enter_right", anim_enter_right, 1, 24)
     create_action("idle_chaya", anim_idle_chaya, 1, 48)
+    create_action("enter_right", anim_enter_right, 1, 24)
     create_action("react_judging", anim_react_judging, 1, 28)
     create_action("react_shocked", anim_react_shocked, 1, 22)
     create_action("react_saved", anim_react_saved, 1, 28)
+
+    # Reset pose to neutral rest state at center (X=0, Z=0) for clean GLB default pose
+    reset_pose(arm_obj)
+    bpy.context.scene.frame_set(0)
 
     return arm_obj
 
@@ -539,7 +551,7 @@ def main():
         "crimson": make_material("DeepCrimson", "#9E1B08", roughness=0.72),
         "orange": make_material("BurntOrange", "#E05319", roughness=0.70),
         "ink": make_material("InkBlack", "#111111", roughness=0.35, metallic=0.2),
-        "skin": make_material("WarmSkin", "#C6865C", roughness=0.65),
+        "skin": make_material("WarmSkin", "#D4966A", roughness=0.62),
         "hair": make_material("HairBlack", "#1B1B1D", roughness=0.78),
         "grey_hair": make_material("TempleGrey", "#9CA3AF", roughness=0.78),
         "sandal": make_material("SandalBrown", "#4A2C1D", roughness=0.80),

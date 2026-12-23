@@ -5,7 +5,9 @@
 
 ## Armature & Coordinate System
 - Rig name: `MascotRig` (`root`, `hips`, `spine`, `head`, `arm.R`, `hand.R`).
-- Exported `+Y Up` (`export_yup=True`). `UncleModel.jsx` rotates `model.rotation.y = Math.PI` to face the camera.
+- Bone parenting uses `bpy.ops.object.parent_set(type="BONE", keep_transform=True)` (never manual `matrix_parent_inverse` without bone-tail compensation), with `arm_R` parented to `arm.R` and `hand_R`/`chaya_glass`/`chaya_liquid` parented to `hand.R`.
+- NLA strips use `strip.extrapolation = "NOTHING"`, exported `+Y Up` (`export_yup=True`) at frame `0` in a neutral centered rest pose (`X=[-0.331, +0.352]`, `Z=[0.000, +1.638]`).
+- `UncleModel.jsx` rotates `model.rotation.y = Math.PI` to face the camera (`FOV = 34`, `position = (0, 0.86, 3.15)`, `lookAt = (0, 0.82, 0)`).
 
 ## NLA Animation Clips (5)
 

@@ -83,9 +83,9 @@ export default function UncleModel({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 20);
-    camera.position.set(0, 1.02, 2.75);
-    camera.lookAt(0, 0.88, 0);
+    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 20);
+    camera.position.set(0, 0.86, 3.15);
+    camera.lookAt(0, 0.82, 0);
 
     // Warm PaisaEvide? 3-point lighting
     const ambient = new THREE.AmbientLight(0xf4f1ec, 1.35);
