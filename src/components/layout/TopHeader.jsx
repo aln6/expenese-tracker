@@ -1,10 +1,12 @@
 import React from 'react';
+import Avatar from '@/components/common/Avatar';
 import { formatMonthLabel, shiftMonthKey } from '@/utils/date';
 
 export default function TopHeader({
   selectedMonthKey,
   onSelectMonth,
   onOpenSetup,
+  profileName,
   isDark,
   onToggleTheme,
   variant = 'light',
@@ -75,18 +77,16 @@ export default function TopHeader({
         </div>
       </div>
 
-      {/* Circular Settings Gear Icon */}
+      {/* Profile */}
       <button
         type="button"
         onClick={onOpenSetup}
-        aria-label="Settings"
+        aria-label="Your profile"
         className={`inline-flex items-center justify-center w-10 h-10 rounded-full transition-transform duration-tap-feedback ease-tap-feedback active:scale-95 focus-visible:outline-none focus-visible:ring-2 ${
           isGradient ? 'focus-visible:ring-white' : 'focus-visible:ring-light-primary dark:focus-visible:ring-white'
         } ${pillBtnClass}`}
       >
-        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-          settings
-        </span>
+        <Avatar name={profileName} className="w-full h-full text-base" />
       </button>
     </header>
   );

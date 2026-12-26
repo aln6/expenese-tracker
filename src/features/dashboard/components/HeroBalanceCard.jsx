@@ -10,6 +10,7 @@ export default function HeroBalanceCard({
   onToggleTheme,
   onSelectMonth,
   onOpenSetup,
+  profileName,
   onQuickEditSalary,
 }) {
   const {
@@ -32,6 +33,7 @@ export default function HeroBalanceCard({
         selectedMonthKey={selectedMonthKey}
         onSelectMonth={onSelectMonth}
         onOpenSetup={onOpenSetup}
+        profileName={profileName}
         isDark={isDark}
         onToggleTheme={onToggleTheme}
         variant="gradient"

@@ -16,7 +16,7 @@
 ### Phase 02 — Component Architecture, Reusability & Code Refactoring (Completed)
 - Extracted reusable `src/components/ui/BottomSheet.jsx` with `Escape` dismissal, `Tab` focus trapping, focus restoration, and scroll lock.
 - Extracted `src/features/expenses/components/ExpenseRow.jsx` (semantic `<button>` rows) and `src/features/expenses/utils/expenseUtils.js` (`sortExpensesDesc`, `filterExpensesByCategory`, `sumExpenses`).
-- Refactored `ExpenseSheet.jsx`, `QuickEditModal.jsx`, `BudgetHome.jsx`, `HistoryView.jsx`, and `BudgetSetup.jsx` into focused sub-components (`CategorySelector.jsx`, `DateQuickPicker.jsx`, `HeroBalanceCard.jsx`, `CategoryManagerCard.jsx`, `SavedMonthsCard.jsx`), including orphaned category handling.
+- Refactored `ExpenseSheet.jsx`, `QuickEditModal.jsx`, `BudgetHome.jsx`, `HistoryView.jsx`, and `ProfileView.jsx` into focused sub-components (`CategorySelector.jsx`, `DateQuickPicker.jsx`, `HeroBalanceCard.jsx`, `CategoryManagerCard.jsx`, `SavedMonthsCard.jsx`), including orphaned category handling.
 
 ### Phase 03 — State Management, Custom Hooks & Application Architecture (Completed)
 - Extracted `src/features/budget/hooks/useBudgetStore.js`, `src/hooks/useTheme.js`, `src/hooks/useToast.js`, and `src/components/ui/Toast.jsx`, reducing `src/App.jsx` from `286` to `184` lines.
@@ -59,6 +59,11 @@
 ### Rupee-Question Logo & Single Font (Completed)
 - New logo: `src/assets/branding/logo.svg` (white and amber, for red backgrounds), repeated inline in the `index.html` loading shell. Sources for the PNGs in `public/icons/` and `public/og-image.png` are in `assets-source/branding/`. Raise the `?v=` numbers in `index.html` and `manifest.json` when they change.
 - The whole UI uses DM Sans (`font-sans`, `font-headline`, `font-title`, `font-body` and `font-label` all map to it). JetBrains Mono was removed.
+
+### Onboarding & Profile (Completed)
+- New visitors have no default salary. Thankan Chettan asks name, salary and savings target, then the profile page opens to confirm. People with saved data are only asked their name and keep everything else.
+- `ProfileView.jsx` replaces `BudgetSetup.jsx`: name, monthly budget, sarcasm mode, categories, saved months and reset. The settings icon is now the person's initial.
+- Salary and savings target are saved per month (`src/features/budget/utils/monthlySettings.js`).
 
 ---
 

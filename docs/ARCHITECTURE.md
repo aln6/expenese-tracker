@@ -35,7 +35,8 @@ PaisaEvide? is a local-first React 18 + Vite + Tailwind CSS application for mont
     │   ├── expenses/               # ExpenseSheet, ExpenseSheetMascot, CategorySelector, DateQuickPicker, ExpenseRow, expenseUtils
     │   ├── history/                # HistoryView with category filter pills
     │   ├── mascot/                 # MascotStage, UncleModel, mascotEngine, loadMascot, SpeechBubble, useMascotAnimator, expenseProjection, expenseDialogueEngine, dialogueEngine
-    │   ├── settings/               # BudgetSetup, CategoryManagerCard, SavedMonthsCard
+    │   ├── onboarding/             # OnboardingView: name, salary, savings, then the profile. Shown until a name is saved
+    │   ├── settings/               # ProfileView, CategoryManagerCard, SavedMonthsCard
     │   └── splash/                 # Red curtain splash (SplashScreen, useSplashSequence, splashFrequency, splashTimings)
     ├── hooks/                      # App-level hooks (useTheme, useToast, useVisualViewport)
     ├── styles/                     # Global stylesheet & Tailwind layers (index.css)
@@ -58,7 +59,9 @@ PaisaEvide? is a local-first React 18 + Vite + Tailwind CSS application for mont
 
 ### Data Persistence (`localStorage`)
 All keys are centralized in `src/constants/storage.js` (`STORAGE_KEYS`):
-- `monthly_budget_v1`: `{ settings: { salary, savingsTarget }, categories, expenses }`
+- `monthly_budget_v1`: `{ profile: { name }, settings, monthlySettings, categories, expenses }`
+  - `settings` (`{ salary, savingsTarget }`) is the base for every month. `monthlySettings` holds changes keyed by month (`'2026-12'`). A month uses the latest change made in or before it, so a raise never rewrites past months. Read and write through `monthlySettings.js`, never directly.
+  - `profile`, `monthlySettings` are optional when loading, so data saved by older versions still works.
 - `budget_theme_v1`: `'light' | 'dark'`
 - `paisaevide_sarcasm_v1`: `'true' | 'false'`
 

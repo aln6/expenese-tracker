@@ -13,7 +13,7 @@ export default function ExpenseSheet({
   expenseToEdit,
   categories,
   expenses = [],
-  settings = null,
+  getSettingsForMonth,
   sarcasmEnabled = true,
   selectedMonthKey,
   onClose,
@@ -127,7 +127,7 @@ export default function ExpenseSheet({
           isEditMode={isEditMode}
           viewport={viewport}
           expenses={expenses}
-          settings={settings}
+          settings={getSettingsForMonth(date.slice(0, 7) || selectedMonthKey)}
           selectedMonthKey={selectedMonthKey}
           draftAmount={amount}
           draftCategory={category}

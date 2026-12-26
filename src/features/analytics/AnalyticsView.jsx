@@ -15,6 +15,7 @@ export default function AnalyticsView({
   onToggleTheme,
   onSelectMonth,
   onOpenSetup,
+  profileName,
   onSeeAllHistory,
 }) {
   const { monthExpenses, totalSpent } = metrics;
@@ -33,6 +34,7 @@ export default function AnalyticsView({
           selectedMonthKey={selectedMonthKey}
           onSelectMonth={onSelectMonth}
           onOpenSetup={onOpenSetup}
+          profileName={profileName}
           isDark={isDark}
           onToggleTheme={onToggleTheme}
           variant="gradient"

@@ -16,6 +16,7 @@ export default function HistoryView({
   onToggleTheme,
   onSelectMonth,
   onOpenSetup,
+  profileName,
   onEditExpense,
 }) {
   const [filterCategory, setFilterCategory] = useState('All');
@@ -37,6 +38,7 @@ export default function HistoryView({
           selectedMonthKey={selectedMonthKey}
           onSelectMonth={onSelectMonth}
           onOpenSetup={onOpenSetup}
+          profileName={profileName}
           isDark={isDark}
           onToggleTheme={onToggleTheme}
           variant="gradient"

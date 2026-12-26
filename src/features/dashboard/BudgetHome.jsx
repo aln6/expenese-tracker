@@ -13,6 +13,7 @@ export default function BudgetHome({
   onToggleTheme,
   onSelectMonth,
   onOpenSetup,
+  profileName,
   onQuickEditSalary,
   onQuickEditSavings,
   onAddExpense,
@@ -32,6 +33,7 @@ export default function BudgetHome({
         onToggleTheme={onToggleTheme}
         onSelectMonth={onSelectMonth}
         onOpenSetup={onOpenSetup}
+        profileName={profileName}
         onQuickEditSalary={onQuickEditSalary}
       />
 

@@ -21,7 +21,8 @@ export default function SplashScreen({ onComplete }) {
 
   const isExiting = phase === 'exiting';
 
-  // The red curtain shrinks onto the Home header, which has the same gradient and corners
+  // The red curtain shrinks onto the Home header, which has the same gradient and corners.
+  // Onboarding is all red, so there it stays full size and only fades
   useLayoutEffect(() => {
     if (!isExiting) return;
     const header = document.getElementById('home-hero')?.getBoundingClientRect();
@@ -33,8 +34,8 @@ export default function SplashScreen({ onComplete }) {
         {
           left: `${header?.left ?? 0}px`,
           width: `${header?.width ?? innerWidth}px`,
-          height: `${header?.height ?? 0}px`,
-          borderRadius: '0px 0px 32px 32px',
+          height: `${header?.height ?? innerHeight}px`,
+          borderRadius: header ? '0px 0px 32px 32px' : '0px',
         },
       ],
       {

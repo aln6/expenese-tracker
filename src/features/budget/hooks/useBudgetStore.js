@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { calculateMonthMetrics } from '@/features/budget/utils/budgetCalculations';
+import { settingsForMonth, withMonthSettings } from '@/features/budget/utils/monthlySettings';
 import { loadBudgetState, saveBudgetState } from '@/utils/budget';
 import { getCurrentMonthKey } from '@/utils/date';
 
@@ -26,14 +27,15 @@ export function useBudgetStore() {
     return Array.from(set).sort().reverse();
   }, [budgetState.expenses, selectedMonthKey]);
 
+  const settings = settingsForMonth(budgetState, selectedMonthKey);
+  const getSettingsForMonth = useCallback(
+    (monthKey) => settingsForMonth(budgetState, monthKey),
+    [budgetState]
+  );
+
   const metrics = useMemo(
-    () =>
-      calculateMonthMetrics(
-        budgetState.expenses,
-        budgetState.settings,
-        selectedMonthKey
-      ),
-    [budgetState.expenses, budgetState.settings, selectedMonthKey]
+    () => calculateMonthMetrics(budgetState.expenses, settings, selectedMonthKey),
+    [budgetState.expenses, settings, selectedMonthKey]
   );
 
   const saveExpense = (payload) => {
@@ -84,9 +86,19 @@ export function useBudgetStore() {
   };
 
   const updateSettings = (partial) => {
+    setBudgetState((prev) => withMonthSettings(prev, selectedMonthKey, partial));
+  };
+
+  const updateName = (name) => {
+    setBudgetState((prev) => ({ ...prev, profile: { ...prev.profile, name } }));
+  };
+
+  // A new user's first numbers are the base for every month; existing users only add their name
+  const completeOnboarding = ({ name, settings: firstSettings = null }) => {
     setBudgetState((prev) => ({
       ...prev,
-      settings: { ...prev.settings, ...partial },
+      profile: { ...prev.profile, name },
+      settings: firstSettings || prev.settings,
     }));
   };
 
@@ -98,7 +110,9 @@ export function useBudgetStore() {
   };
 
   return {
-    settings: budgetState.settings,
+    profileName: budgetState.profile.name,
+    settings,
+    getSettingsForMonth,
     categories: budgetState.categories,
     expenses: budgetState.expenses,
     selectedMonthKey,
@@ -110,6 +124,8 @@ export function useBudgetStore() {
     addCategory,
     removeCategory,
     updateSettings,
+    updateName,
+    completeOnboarding,
     resetCurrentMonth,
   };
 }

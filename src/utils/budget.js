@@ -14,13 +14,30 @@ import {
 export const STORAGE_KEY = STORAGE_KEYS.MONTHLY_BUDGET;
 
 export const DEFAULT_STATE = {
+  profile: { name: '' },
   settings: {
-    salary: 18000,
-    savingsTarget: 3000,
+    salary: 0,
+    savingsTarget: 0,
   },
+  monthlySettings: {},
   categories: ['Food', 'Transport', 'Bills', 'Shopping', 'Other'],
   expenses: [],
 };
+
+export const MAX_NAME_LENGTH = 30;
+
+function parseMonthlySettings(raw) {
+  const result = {};
+  if (!raw || typeof raw !== 'object') return result;
+  for (const [monthKey, value] of Object.entries(raw)) {
+    if (!/^\d{4}-\d{2}$/.test(monthKey)) continue;
+    result[monthKey] = {
+      salary: parseNonNegativeRupeeAmount(value?.salary),
+      savingsTarget: parseNonNegativeRupeeAmount(value?.savingsTarget),
+    };
+  }
+  return result;
+}
 
 export function loadBudgetState() {
   try {
@@ -31,7 +48,13 @@ export function loadBudgetState() {
     const parsedTarget = Number(parsed?.settings?.savingsTarget);
     const rawExpenses = Array.isArray(parsed?.expenses) ? parsed.expenses : [];
 
+    const rawName = parsed?.profile?.name;
+
     return {
+      profile: {
+        name: typeof rawName === 'string' ? rawName.trim().slice(0, MAX_NAME_LENGTH) : '',
+      },
+      monthlySettings: parseMonthlySettings(parsed?.monthlySettings),
       settings: {
         salary:
           Number.isFinite(parsedSalary) && parsedSalary >= 0

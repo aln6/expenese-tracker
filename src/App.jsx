@@ -12,13 +12,16 @@ import { useToast } from '@/hooks/useToast';
 
 const AnalyticsView = React.lazy(() => import('@/features/analytics/AnalyticsView'));
 const HistoryView = React.lazy(() => import('@/features/history/HistoryView'));
-const BudgetSetup = React.lazy(() => import('@/features/settings/BudgetSetup'));
+const ProfileView = React.lazy(() => import('@/features/settings/ProfileView'));
+const OnboardingView = React.lazy(() => import('@/features/onboarding/OnboardingView'));
 const ExpenseSheet = React.lazy(() => import('@/features/expenses/ExpenseSheet'));
 const QuickEditModal = React.lazy(() => import('@/features/budget/QuickEditModal'));
 
 export default function App() {
   const {
+    profileName,
     settings,
+    getSettingsForMonth,
     categories,
     expenses,
     selectedMonthKey,
@@ -30,6 +33,8 @@ export default function App() {
     addCategory,
     removeCategory,
     updateSettings,
+    updateName,
+    completeOnboarding,
     resetCurrentMonth,
   } = useBudgetStore();
 
@@ -44,6 +49,8 @@ export default function App() {
   const [mascotEvent, setMascotEvent] = useState(null);
   const [splashActive, setSplashActive] = useState(() => shouldPlaySplash());
   const mascotAnchorRef = useRef(null);
+  // 'questions' -> 'profile' -> 'done'. Anyone without a saved name starts with the questions
+  const [onboarding, setOnboarding] = useState(() => (profileName ? 'done' : 'questions'));
 
   // Preload ExpenseSheet during idle after dashboard mounts so + Add stays instant
   useEffect(() => {
@@ -114,10 +121,31 @@ export default function App() {
     showToast('Month expenses cleared');
   };
 
+  const handleOnboardingAnswers = (answers) => {
+    completeOnboarding(answers);
+    setOnboarding('profile');
+    setActiveTab('setup');
+  };
+
   const handleSelectMonth = (mk) => {
     setSelectedMonthKey(mk);
     emitMascotEvent('month_changed');
   };
+
+  if (onboarding === 'questions') {
+    return (
+      <>
+        {splashActive && <SplashScreen onComplete={() => setSplashActive(false)} />}
+        <Suspense fallback={<div className="crimson-gradient fixed inset-0" />}>
+          <OnboardingView
+            isReturningUser={settings.salary > 0 || expenses.length > 0}
+            isRevealed={!splashActive}
+            onComplete={handleOnboardingAnswers}
+          />
+        </Suspense>
+      </>
+    );
+  }
 
   return (
     <div className="max-w-md mx-auto min-h-screen bg-white dark:bg-[#0D0F14] relative flex flex-col pb-28 transition-colors duration-200">
@@ -135,6 +163,7 @@ export default function App() {
           onToggleTheme={toggleTheme}
           onSelectMonth={handleSelectMonth}
           onOpenSetup={() => setActiveTab('setup')}
+          profileName={profileName}
           onQuickEditSalary={() => setQuickEditField('salary')}
           onQuickEditSavings={() => setQuickEditField('savingsTarget')}
           onAddExpense={handleOpenAdd}
@@ -152,6 +181,7 @@ export default function App() {
             onToggleTheme={toggleTheme}
             onSelectMonth={setSelectedMonthKey}
             onOpenSetup={() => setActiveTab('setup')}
+            profileName={profileName}
             onSeeAllHistory={() => setActiveTab('history')}
           />
         </Suspense>
@@ -166,6 +196,7 @@ export default function App() {
             onToggleTheme={toggleTheme}
             onSelectMonth={setSelectedMonthKey}
             onOpenSetup={() => setActiveTab('setup')}
+            profileName={profileName}
             onEditExpense={handleOpenEdit}
           />
         </Suspense>
@@ -173,18 +204,25 @@ export default function App() {
 
       {activeTab === 'setup' && (
         <Suspense fallback={null}>
-          <BudgetSetup
+          <ProfileView
+            profileName={profileName}
+            isWelcome={onboarding === 'profile'}
+            onUpdateName={updateName}
             settings={settings}
             categories={categories}
             expenses={expenses}
             selectedMonthKey={selectedMonthKey}
             savedMonthKeys={savedMonthKeys}
-            onBack={() => setActiveTab('home')}
+            onBack={() => {
+              setOnboarding('done');
+              setActiveTab('home');
+            }}
             onUpdateSettings={updateSettings}
             onAddCategory={addCategory}
             onRemoveCategory={removeCategory}
             onSelectMonthAndGoHome={(mk) => {
               handleSelectMonth(mk);
+              setOnboarding('done');
               setActiveTab('home');
             }}
             onResetCurrentMonth={handleResetCurrentMonth}
@@ -221,7 +259,7 @@ export default function App() {
             expenseToEdit={editingExpense}
             categories={categories}
             expenses={expenses}
-            settings={settings}
+            getSettingsForMonth={getSettingsForMonth}
             sarcasmEnabled={sarcasmEnabled}
             selectedMonthKey={selectedMonthKey}
             onClose={() => {
