@@ -64,13 +64,11 @@ export default {
         'card-pad': '20px',
       },
       fontFamily: {
-        dot: ['"Doto"', 'monospace'],
-        mono: ['"JetBrains Mono"', 'monospace'],
-        display: ['"Doto"', 'monospace'],
+        sans: ['"DM Sans"', 'sans-serif'],
         headline: ['"DM Sans"', 'sans-serif'],
         title: ['"DM Sans"', 'sans-serif'],
         body: ['"DM Sans"', 'sans-serif'],
-        label: ['"JetBrains Mono"', 'monospace'],
+        label: ['"DM Sans"', 'sans-serif'],
       },
       fontSize: {
         'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '800' }],

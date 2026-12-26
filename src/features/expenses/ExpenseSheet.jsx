@@ -211,7 +211,7 @@ export default function ExpenseSheet({
         <div className="flex flex-col gap-gutter-xs">
           <label
             htmlFor="expense-note-input"
-            className="font-mono uppercase tracking-[0.12em] text-[11px] font-medium text-light-on-surface-variant dark:text-[#9CA3AF]"
+            className="font-label uppercase tracking-[0.12em] text-[11px] font-medium text-light-on-surface-variant dark:text-[#9CA3AF]"
           >
             Note
           </label>

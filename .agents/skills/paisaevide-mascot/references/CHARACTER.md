@@ -3,7 +3,7 @@
 **Canonical Visual References (do not duplicate into this skill):**
 - `references/character-sheet.png` (3-view turnaround: Front, Side, Back)
 - `references/character-expression.png` (4-mood expressions + prop close-ups)
-- `public/models/paisaevide-uncle.glb` (approved GLB baseline: `460.3 KB`, `50` meshes, neutral export pose at frame `0`)
+- `public/models/thankan-chettan.glb` (approved GLB baseline: `1901.1 KB`, `15` meshes)
 
 ## Silhouette & Proportions
 - Stylized 3D cartoon Malayali uncle (~1.7m tall in metric units, sandals grounded at `Z = 0`).

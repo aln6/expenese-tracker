@@ -46,14 +46,26 @@
 - Updated `ExpenseSheet.jsx` (`inputMode="decimal"`, pinned Save/Delete footer, note `scrollIntoView`) and `QuickEditModal.jsx` (`scrollable`) so native mobile keyboards never obscure form controls or Save actions.
 - Added `ExpenseSheetMascot.jsx`, `expenseProjection.js`, and `expenseDialogueEngine.js` so Thankan Chettan stands on the top-right edge of the expense sheet (`100–116px`), hides cleanly when vertical space is `< 540px`, and reacts with `700ms`-debounced projected financial accuracy (including non-double-counted edits).
 
+### Thankan Chettan — 3D Mascot Replaces 2D (Completed)
+- Replaced the 2D WebP mascot on the home and expense sheet with `public/models/thankan-chettan.glb` (`1.86 MB`, `7` clips, `5` morph targets). The 2D images and `ThankanChettan2D.jsx` were removed.
+- After the splash he walks in from the right edge of the window to his spot above the `+` button, turns to face front, and only then opens the dialogue.
+- `mascotEngine.js` keeps one WebGL canvas for the app's lifetime and moves it to the highest-priority host (expense sheet > home). It draws at ~30fps, stops with no host, and holds a still pose under `prefers-reduced-motion`.
+- Three.js is loaded on demand (`loadMascot.js`); the main bundle stays at `~214 KB`. If WebGL or the model fails, the app carries on with the speech bubble only.
+
+### Red Curtain Splash (Completed)
+- The splash fills the screen with the header gradient and shows the logo; the name and tagline rise in once the brand font is ready (`400ms` at most). After `1300ms` (or a tap) the gradient shrinks onto Home's `#home-hero` in `700ms`, fading at the end so the balance shows through, and Thankan Chettan walks in straight away. The 3D model loads behind the splash, which never waits for it.
+- `.pe-shell` in `index.html` matches the splash's first frame. Change the two together.
+
+### Rupee-Question Logo & Single Font (Completed)
+- New logo: `src/assets/branding/logo.svg` (white and amber, for red backgrounds), repeated inline in the `index.html` loading shell. Sources for the PNGs in `public/icons/` and `public/og-image.png` are in `assets-source/branding/`. Raise the `?v=` numbers in `index.html` and `manifest.json` when they change.
+- The whole UI uses DM Sans (`font-sans`, `font-headline`, `font-title`, `font-body` and `font-label` all map to it). JetBrains Mono was removed.
+
 ---
 
 ## Upcoming: Phase 05 — Storage Resilience, Three.js Optimization & Bundle Splitting
 
 ### 1. Bundle & Performance Optimizations (High Impact)
-- **Code-split Three.js (`UncleModel.jsx`)**: Load `UncleModel` via `React.lazy` + `Suspense` inside `MascotStage.jsx` (and/or configure `manualChunks` in `vite.config.js`) to drop the initial JS bundle from `864 KB` to under `250 KB`.
-- **Three.js GPU Resource Disposal**: Traverse the loaded `gltf.scene` on unmount in `UncleModel.jsx` to dispose geometries, materials, and textures, and attach `webglcontextlost` / `webglcontextrestored` listeners.
-- **Visibility & Motion**: Pause `requestAnimationFrame` when `document.hidden` is true and respect `prefers-reduced-motion`.
+- **Mascot on real phones**: Measure frame rate and load time on low-end Android devices.
 
 ### 2. Data Resilience & Polish (Medium Impact)
 - **Cross-Tab Storage Sync**: Listen to `window.addEventListener('storage', ...)` for `monthly_budget_v1` in `useBudgetStore.js`.

@@ -24,6 +24,7 @@ export default function HeroBalanceCard({
 
   return (
     <section
+      id="home-hero"
       aria-label="Monthly balance overview"
       className="crimson-gradient rounded-b-[32px] px-5 pt-4 pb-6 text-white shadow-[0_14px_32px_-10px_rgba(90,11,5,0.35)]"
     >

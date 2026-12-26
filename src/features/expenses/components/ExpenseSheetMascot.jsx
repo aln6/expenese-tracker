@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import SpeechBubble from '@/features/mascot/components/SpeechBubble';
-import ThankanChettan2D from '@/features/mascot/components/ThankanChettan2D';
-import { MOOD_POSE_SRC } from '@/features/mascot/constants/mascotAssets';
+import UncleModel from '@/features/mascot/UncleModel';
 import { selectExpenseEntryDialogue } from '@/features/mascot/utils/expenseDialogueEngine';
 import { parsePositiveRupeeAmount } from '@/utils/currency';
 
@@ -161,9 +160,6 @@ export default function ExpenseSheetMascot({
     return null;
   }
 
-  const activeSrc =
-    MOOD_POSE_SRC[dialogue?.expression] || MOOD_POSE_SRC.neutral;
-
   return (
     <div
       className={`pointer-events-none absolute bottom-full right-3 z-10 flex items-end transition-opacity duration-200 ${
@@ -191,11 +187,7 @@ export default function ExpenseSheetMascot({
             : 'w-[54px] h-[108px] sm:w-[58px] sm:h-[116px] shrink-0'
         }
       >
-        <ThankanChettan2D
-          src={activeSrc}
-          animState={animState}
-          shouldBreathe={!reducedMotion}
-        />
+        <UncleModel mood={dialogue?.expression} animState={animState} priority={1} />
       </div>
     </div>
   );

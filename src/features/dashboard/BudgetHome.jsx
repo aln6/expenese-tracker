@@ -96,7 +96,6 @@ export default function BudgetHome({
                   key={exp.id}
                   expense={exp}
                   onSelect={onEditExpense}
-                  variant="home"
                 />
               ))}
             </ul>

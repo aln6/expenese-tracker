@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SpeechBubble from '@/features/mascot/components/SpeechBubble';
-import ThankanChettan2D from '@/features/mascot/components/ThankanChettan2D';
+import UncleModel from '@/features/mascot/UncleModel';
 import { useMascotAnimator } from '@/features/mascot/hooks/useMascotAnimator';
 import { selectMascotDialogue } from '@/features/mascot/utils/dialogueEngine';
 import { deriveMascotMood } from '@/features/mascot/utils/mascotMood';
@@ -53,15 +53,14 @@ export default function MascotStage({
   }, [pickAndShowDialogue]);
 
   const {
-    activeSrc,
     animState,
     dismissed,
     isHiddenBySystem,
     reducedMotion,
-    shouldBreathe,
     triggerReaction,
     triggerDismiss,
     triggerRestore,
+    handleWalkedIn,
   } = useMascotAnimator({
     mood,
     isSpeaking: bubbleVisible || isTyping,
@@ -165,11 +164,7 @@ export default function MascotStage({
             splashActive ? 'pointer-events-none' : 'pointer-events-auto'
           } w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B08] rounded-xl`}
         >
-          <ThankanChettan2D
-            src={activeSrc}
-            animState={animState}
-            shouldBreathe={shouldBreathe}
-          />
+          <UncleModel mood={mood} animState={animState} onArrived={handleWalkedIn} />
         </button>
 
         {/* Unobtrusive dismissal control outside the speech bubble */}

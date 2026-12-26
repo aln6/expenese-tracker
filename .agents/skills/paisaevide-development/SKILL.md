@@ -16,8 +16,8 @@ Use this skill during general application development, refactoring, architecture
   - `src/components/ui/` for generic reusable UI primitives (e.g., `BottomSheet.jsx`).
   - `src/components/common/` for shared domain-agnostic components (`CategoryIcon.jsx`).
   - `src/components/layout/` for app-wide chrome (`TopHeader.jsx`, `BottomNav.jsx`).
-  - `src/assets/` for imported source assets (`branding/logo.png`).
-  - `public/` only for assets requiring stable public URLs (`icons/`, `models/paisaevide-uncle.glb`, `og-image.png`, `manifest.json`).
+  - `src/assets/` for imported source assets (`branding/logo.svg`).
+  - `public/` only for assets requiring stable public URLs (`icons/`, `models/thankan-chettan.glb`, `og-image.png`, `manifest.json`).
   - `references/` (outside `public/`) for development-only character sheets and reference guides.
 - Always use the `@/` import alias (`src/`).
 - Avoid empty directories, circular dependencies, and unnecessary abstraction.

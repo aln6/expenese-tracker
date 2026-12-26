@@ -26,7 +26,7 @@ export default function CategorySelector({
 
   return (
     <div className="flex flex-col gap-gutter-sm">
-      <span className="font-mono uppercase tracking-[0.12em] text-[11px] font-medium text-light-on-surface-variant dark:text-[#9CA3AF]">
+      <span className="font-label uppercase tracking-[0.12em] text-[11px] font-medium text-light-on-surface-variant dark:text-[#9CA3AF]">
         Category
       </span>
 

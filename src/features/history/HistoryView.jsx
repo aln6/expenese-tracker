@@ -22,33 +22,58 @@ export default function HistoryView({
   const { monthExpenses } = metrics;
 
   const usedCategories = ['All', ...Array.from(new Set(monthExpenses.map((e) => e.category)))];
-  const filtered = sortExpensesDesc(filterExpensesByCategory(monthExpenses, filterCategory));
+  // The chosen category may not exist after switching month
+  const activeCategory = usedCategories.includes(filterCategory) ? filterCategory : 'All';
+  const filtered = sortExpensesDesc(filterExpensesByCategory(monthExpenses, activeCategory));
   const filteredTotal = sumExpenses(filtered);
 
   return (
-    <div className="px-5 pt-4 flex flex-col flex-1">
-      <TopHeader
-        selectedMonthKey={selectedMonthKey}
-        onSelectMonth={onSelectMonth}
-        onOpenSetup={onOpenSetup}
-        isDark={isDark}
-        onToggleTheme={onToggleTheme}
-      />
+    <div className="flex flex-col flex-1 bg-white dark:bg-[#0D0F14]">
+      <section
+        aria-label="Monthly spending overview"
+        className="crimson-gradient rounded-b-[32px] px-5 pt-4 pb-6 text-white shadow-[0_14px_32px_-10px_rgba(90,11,5,0.35)]"
+      >
+        <TopHeader
+          selectedMonthKey={selectedMonthKey}
+          onSelectMonth={onSelectMonth}
+          onOpenSetup={onOpenSetup}
+          isDark={isDark}
+          onToggleTheme={onToggleTheme}
+          variant="gradient"
+        />
 
-      <main className="flex flex-col gap-gutter-lg">
+        <div className="flex flex-col items-center text-center pt-1 pb-2">
+          <p className="text-white/80 text-sm font-medium mb-1 max-w-full truncate">
+            {activeCategory === 'All' ? 'Spent This Month' : `Spent on ${activeCategory}`}
+          </p>
+          <h1 className="font-sans font-semibold tracking-tight text-5xl text-white tabular-nums">
+            ₹{formatINRPlain(filteredTotal)}
+          </h1>
+          <span className="mt-3 inline-flex items-center rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-4 py-1.5 text-xs font-medium text-white tabular-nums">
+            {filtered.length} {filtered.length === 1 ? 'expense' : 'expenses'}
+          </span>
+        </div>
+      </section>
+
+      <main className="px-5 pt-5 pb-4 flex flex-col gap-6 flex-1">
         {monthExpenses.length > 0 && (
-          <div className="flex items-center gap-gutter-sm overflow-x-auto pb-1">
+          <div
+            role="group"
+            aria-label="Filter by category"
+            className="-mx-5 px-5 flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {usedCategories.map((cat) => {
-              const active = filterCategory === cat;
+              const active = activeCategory === cat;
               return (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setFilterCategory(cat)}
-                  className={`shrink-0 rounded-full px-gutter-md py-gutter-xs font-label text-label-lg transition-colors duration-tap-feedback ${
+                  aria-pressed={active}
+                  className={`shrink-0 rounded-full px-4 py-2.5 font-sans text-sm font-semibold transition-all duration-tap-feedback active:scale-[0.98] ${
                     active
-                      ? 'bg-light-primary dark:bg-white text-light-on-primary dark:text-[#111111]'
-                      : 'bg-light-surface-container-lowest dark:bg-[#171A21] text-light-on-surface dark:text-[#F3F4F6] shadow-sm hover:bg-light-surface-container-low dark:hover:bg-[#222630]'
+                      ? 'bg-[#111111] dark:bg-white text-white dark:text-[#111111]'
+                      : 'bg-[#F3F4F6] dark:bg-[#171A21] text-[#111111] dark:text-[#F3F4F6] hover:bg-[#E5E7EB] dark:hover:bg-[#222630]'
                   }`}
                 >
                   {cat}
@@ -58,33 +83,23 @@ export default function HistoryView({
           </div>
         )}
 
-        <article className="rounded-lg bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-gutter-md">
-          <header className="flex items-center justify-between">
-            <h2 className="font-title text-title-md text-light-on-surface dark:text-[#F3F4F6]">
-              All Expenses ({formatMonthLabel(selectedMonthKey)})
-            </h2>
-            <span className="font-title text-title-sm text-light-on-surface-variant dark:text-[#9CA3AF] tabular-nums">
-              ₹{formatINRPlain(filteredTotal)}
-            </span>
-          </header>
+        <section aria-label="All expenses" className="flex flex-col gap-3">
+          <h2 className="font-sans text-base font-semibold text-[#111111] dark:text-[#F3F4F6]">
+            All Expenses
+          </h2>
 
           {filtered.length === 0 ? (
-            <p className="font-body text-body-md text-light-on-surface-variant dark:text-[#9CA3AF] py-gutter-sm">
+            <p className="rounded-2xl border border-dashed border-black/15 dark:border-white/15 bg-[#F9FAFB] dark:bg-[#171A21] px-4 py-5 text-center text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF]">
               No expenses found for {formatMonthLabel(selectedMonthKey)}.
             </p>
           ) : (
-            <ul className="divide-y divide-light-outline-variant dark:divide-[#2A2F3A]">
+            <ul className="divide-y divide-black/5 dark:divide-white/10">
               {filtered.map((exp) => (
-                <ExpenseRow
-                  key={exp.id}
-                  expense={exp}
-                  onSelect={onEditExpense}
-                  variant="history"
-                />
+                <ExpenseRow key={exp.id} expense={exp} onSelect={onEditExpense} />
               ))}
             </ul>
           )}
-        </article>
+        </section>
       </main>
     </div>
   );

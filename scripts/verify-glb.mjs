@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DEFAULT_GLB = path.resolve('public', 'models', 'paisaevide-uncle.glb');
+const DEFAULT_GLB = path.resolve('public', 'models', 'thankan-chettan.glb');
 const targetPath = process.argv[2] ? path.resolve(process.argv[2]) : DEFAULT_GLB;
 const MAX_BYTES = 2 * 1024 * 1024; // 2 MB Vercel budget
 
@@ -11,6 +11,8 @@ const EXPECTED_ANIMATIONS = [
   'react_judging',
   'react_shocked',
   'react_saved',
+  'sip_chaya',
+  'walk',
 ];
 
 const EXPECTED_MORPHS = [
