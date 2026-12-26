@@ -70,7 +70,7 @@ export default function HeroBalanceCard({
       </div>
 
       <div className="mt-2 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4 flex flex-col gap-2.5">
-        <div className="flex items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs whitespace-nowrap">
           <button
             type="button"
             onClick={onQuickEditSalary}

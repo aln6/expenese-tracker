@@ -17,7 +17,7 @@ export default function CategoryManagerCard({
 
   return (
     <section aria-label="Custom categories">
-      <article className="rounded-lg bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-gutter-lg">
+      <article className="rounded-lg border border-black/[0.08] dark:border-white/10 bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-gutter-lg">
         <h2 className="font-title text-title-md text-light-on-surface dark:text-[#F3F4F6]">
           Your Categories
         </h2>

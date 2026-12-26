@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import BottomNav from '@/components/layout/BottomNav';
 import Toast from '@/components/ui/Toast';
 import { useBudgetStore } from '@/features/budget/hooks/useBudgetStore';
@@ -51,6 +51,11 @@ export default function App() {
   const mascotAnchorRef = useRef(null);
   // 'questions' -> 'profile' -> 'done'. Anyone without a saved name starts with the questions
   const [onboarding, setOnboarding] = useState(() => (profileName ? 'done' : 'questions'));
+
+  // Every page opens at its top, not wherever the last one was scrolled to
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeTab]);
 
   // Preload ExpenseSheet during idle after dashboard mounts so + Add stays instant
   useEffect(() => {

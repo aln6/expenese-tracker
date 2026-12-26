@@ -14,7 +14,7 @@ export default function SavedMonthsCard({
 
   return (
     <section aria-label="Saved months and data management">
-      <article className="rounded-lg bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-gutter-lg">
+      <article className="rounded-lg border border-black/[0.08] dark:border-white/10 bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-gutter-lg">
         <div className="flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between">
             <h2 className="font-title text-title-md text-light-on-surface dark:text-[#F3F4F6]">
@@ -38,7 +38,7 @@ export default function SavedMonthsCard({
                     className="w-full flex items-center justify-between gap-gutter-md py-gutter-sm text-left hover:opacity-80 transition-opacity"
                   >
                     <div className="flex items-center gap-gutter-sm">
-                      <span className="font-title text-title-sm text-light-on-surface dark:text-[#F3F4F6]">
+                      <span className="whitespace-nowrap font-title text-title-sm text-light-on-surface dark:text-[#F3F4F6]">
                         {formatMonthLabel(mk)}
                       </span>
                       {isSelected && (
@@ -48,7 +48,7 @@ export default function SavedMonthsCard({
                       )}
                     </div>
                     <div className="flex items-center gap-gutter-sm">
-                      <span className="font-body text-body-sm text-light-on-surface-variant dark:text-[#9CA3AF] tabular-nums">
+                      <span className="text-right font-body text-body-sm text-light-on-surface-variant dark:text-[#9CA3AF] tabular-nums">
                         {monthItems.length} {monthItems.length === 1 ? 'entry' : 'entries'} · ₹
                         {formatINRPlain(monthTotal)}
                       </span>
@@ -71,7 +71,7 @@ export default function SavedMonthsCard({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="w-full inline-flex items-center justify-center rounded-full border border-light-error-container dark:border-red-900/60 bg-light-surface-container-lowest dark:bg-[#171A21] text-light-error dark:text-red-400 px-gutter-xl py-gutter-md font-label text-label-lg hover:bg-light-error-container/40 dark:hover:bg-red-950/30 transition-colors duration-tap-feedback active:scale-[0.98]"
+              className="w-full inline-flex items-center justify-center rounded-full border border-light-error-container dark:border-red-900/60 bg-light-surface-container-lowest dark:bg-[#171A21] text-light-error dark:text-red-400 px-4 py-gutter-md font-label text-label-lg hover:bg-light-error-container/40 dark:hover:bg-red-950/30 transition-colors duration-tap-feedback active:scale-[0.98]"
             >
               Reset Current Month ({formatMonthLabel(selectedMonthKey)})
             </button>

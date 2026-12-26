@@ -42,7 +42,7 @@ export default function BudgetHome({
           <button
             type="button"
             onClick={onAddExpense}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F3F4F6] dark:bg-[#171A21] hover:bg-[#E5E7EB] dark:hover:bg-[#222630] text-[#111111] dark:text-[#F3F4F6] py-3 px-4 text-sm font-semibold transition-all duration-tap-feedback active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F3F4F6] dark:bg-[#171A21] hover:bg-[#E5E7EB] dark:hover:bg-[#222630] text-[#111111] dark:text-[#F3F4F6] py-3 px-3 text-sm font-semibold whitespace-nowrap transition-all duration-tap-feedback active:scale-[0.98]"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               add
@@ -54,7 +54,7 @@ export default function BudgetHome({
             type="button"
             onClick={onQuickEditSavings}
             aria-label="Edit savings target"
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full py-3 px-4 text-sm font-semibold tabular-nums transition-all duration-tap-feedback active:scale-[0.98] ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-full py-3 px-3 text-sm font-semibold whitespace-nowrap tabular-nums transition-all duration-tap-feedback active:scale-[0.98] ${
               isOverBudget
                 ? 'bg-red-50 dark:bg-red-950/40 text-[#BF0715] dark:text-red-300 border border-red-200 dark:border-red-900/60'
                 : 'bg-[#F3F4F6] dark:bg-[#171A21] hover:bg-[#E5E7EB] dark:hover:bg-[#222630] text-[#111111] dark:text-[#F3F4F6]'

@@ -19,7 +19,7 @@ function RupeeField({ id, label, value, onChange }) {
       </label>
       <div className="flex items-center rounded-md border border-light-outline-variant dark:border-[#2A2F3A] bg-light-surface-container-low dark:bg-[#222630] px-gutter-lg py-gutter-md focus-within:border-light-primary dark:focus-within:border-white">
         <span
-          className="font-title text-title-md text-light-on-surface dark:text-[#F3F4F6] mr-gutter-xs"
+          className="font-headline text-headline-md text-light-on-surface dark:text-[#F3F4F6] mr-gutter-xs"
           aria-hidden="true"
         >
           ₹
@@ -53,7 +53,7 @@ export default function BudgetCard({ settings, selectedMonthKey, onUpdateSetting
 
   return (
     <section aria-label="Monthly budget settings">
-      <article className="rounded-lg bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-gutter-lg">
+      <article className="rounded-lg border border-black/[0.08] dark:border-white/10 bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-gutter-lg">
         <div>
           <h2 className="font-title text-title-md text-light-on-surface dark:text-[#F3F4F6]">
             Monthly Budget

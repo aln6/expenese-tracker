@@ -20,6 +20,15 @@ export default function MascotStage({
   const [bubbleVisible, setBubbleVisible] = useState(false);
   const [activeText, setActiveText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  // He stands over the end of the list, so he steps aside while someone scrolls through it
+  useEffect(() => {
+    const update = () => setIsScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
 
   const recentIdsRef = useRef([]);
   const lastEventSeqRef = useRef(0);
@@ -133,10 +142,10 @@ export default function MascotStage({
 
   return (
     <div
-      className={`absolute bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-end ${
-        splashActive ? 'opacity-0' : 'opacity-100'
+      className={`absolute bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-end transition-[opacity,visibility] duration-200 ${
+        splashActive || isScrolled ? 'opacity-0 invisible' : 'opacity-100'
       }`}
-      aria-hidden={splashActive || undefined}
+      aria-hidden={splashActive || isScrolled || undefined}
       aria-label="Thankan Chettan mascot area"
     >
       {/* Speech Bubble positioned to the left of Thankan Chettan, pointing toward his mouth */}

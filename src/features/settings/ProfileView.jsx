@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Avatar from '@/components/common/Avatar';
 import { useSarcasmMode } from '@/features/mascot/useSarcasmMode';
 import BudgetCard from '@/features/settings/components/BudgetCard';
@@ -24,10 +24,6 @@ export default function ProfileView({
 }) {
   const [nameText, setNameText] = useState(profileName);
   const { sarcasmEnabled, toggleSarcasm } = useSarcasmMode();
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   // An empty name is not saved: leaving the field puts the old one back
   const commitName = () => {
@@ -76,7 +72,7 @@ export default function ProfileView({
 
       <main className={`px-5 pt-5 flex flex-col gap-gutter-lg ${isWelcome ? 'pb-4' : 'pb-6'}`}>
         <section aria-label="Your name">
-          <article className="rounded-lg bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-gutter-xs">
+          <article className="rounded-lg border border-black/[0.08] dark:border-white/10 bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-gutter-xs">
             <label
               htmlFor="profile-name-input"
               className="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-[#9CA3AF]"
@@ -106,7 +102,7 @@ export default function ProfileView({
         />
 
         <section aria-label="Mascot personality">
-          <article className="rounded-lg bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex items-center justify-between gap-gutter-md">
+          <article className="rounded-lg border border-black/[0.08] dark:border-white/10 bg-light-surface-container-lowest dark:bg-[#171A21] p-card-pad shadow-[0_4px_20px_-2px_rgba(17,17,17,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex items-center justify-between gap-gutter-md">
             <div className="flex flex-col gap-0.5 min-w-0">
               <h2 className="font-title text-title-md text-light-on-surface dark:text-[#F3F4F6]">
                 Mallu Sarcasm Mode

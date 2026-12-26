@@ -1,8 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SpeechBubble from '@/features/mascot/components/SpeechBubble';
 import UncleModel from '@/features/mascot/UncleModel';
 import { selectExpenseEntryDialogue } from '@/features/mascot/utils/expenseDialogueEngine';
 import { parsePositiveRupeeAmount } from '@/utils/currency';
+
+const SPACE_NEEDED = 124; // his height plus a little air above the sheet
 
 export default function ExpenseSheetMascot({
   isOpen,
@@ -156,13 +158,32 @@ export default function ExpenseSheetMascot({
     }
   }, [hasSpace]);
 
+  // On short screens the sheet reaches the top, which would cut his head off
+  const anchorRef = useRef(null);
+  const [fitsAbove, setFitsAbove] = useState(true);
+  useLayoutEffect(() => {
+    const sheet = anchorRef.current?.parentElement;
+    if (!sheet) return undefined;
+    const backdrop = sheet.parentElement;
+    const measure = () =>
+      setFitsAbove(backdrop.clientHeight - sheet.offsetHeight >= SPACE_NEEDED);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(sheet);
+    observer.observe(backdrop);
+    return () => observer.disconnect();
+  }, [isOpen, hasSpace]);
+
   if (!isOpen || !hasSpace) {
     return null;
   }
 
   return (
     <div
+      ref={anchorRef}
       className={`pointer-events-none absolute bottom-full right-3 z-10 flex items-end transition-opacity duration-200 ${
+        fitsAbove ? '' : 'invisible'
+      } ${
         reducedMotion ? '' : 'chaya-splash-fade-in'
       }`}
       aria-hidden="true"

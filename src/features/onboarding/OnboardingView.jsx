@@ -125,7 +125,7 @@ export default function OnboardingView({ isReturningUser = false, isRevealed = t
         </header>
 
         {/* He walks in, then speaks. The question is also in the form, so nobody has to wait for him */}
-        <div className="flex-1 min-h-0 flex flex-col items-center pt-3">
+        <div className="flex-1 min-h-0 flex flex-col items-center justify-end pt-3">
           <div
             className={`shrink-0 px-6 transition-opacity duration-300 ${
               hasArrived ? 'opacity-100' : 'opacity-0'
