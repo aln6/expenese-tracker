@@ -93,12 +93,12 @@ export function useBudgetStore() {
     setBudgetState((prev) => ({ ...prev, profile: { ...prev.profile, name } }));
   };
 
-  // A new user's first numbers are the base for every month; existing users only add their name
-  const completeOnboarding = ({ name, settings: firstSettings = null }) => {
+  // A new user's first numbers are the base for every month
+  const completeOnboarding = ({ name, settings: firstSettings }) => {
     setBudgetState((prev) => ({
       ...prev,
       profile: { ...prev.profile, name },
-      settings: firstSettings || prev.settings,
+      settings: firstSettings,
     }));
   };
 

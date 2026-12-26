@@ -35,8 +35,8 @@ PaisaEvide? is a local-first React 18 + Vite + Tailwind CSS application for mont
     │   ├── expenses/               # ExpenseSheet, ExpenseSheetMascot, CategorySelector, DateQuickPicker, ExpenseRow, expenseUtils
     │   ├── history/                # HistoryView with category filter pills
     │   ├── mascot/                 # MascotStage, UncleModel, mascotEngine, loadMascot, SpeechBubble, useMascotAnimator, expenseProjection, expenseDialogueEngine, dialogueEngine
-    │   ├── onboarding/             # OnboardingView: name, salary, savings, then the profile. Shown until a name is saved
-    │   ├── settings/               # ProfileView, CategoryManagerCard, SavedMonthsCard
+    │   ├── onboarding/             # OnboardingView: ChatStep (name, salary), SavingsStep, then the profile. QuickSetup for people with data but no name
+    │   ├── settings/               # ProfileView (list), CategoryManager, SavedMonths
     │   └── splash/                 # Red curtain splash (SplashScreen, useSplashSequence, splashFrequency, splashTimings)
     ├── hooks/                      # App-level hooks (useTheme, useToast, useVisualViewport)
     ├── styles/                     # Global stylesheet & Tailwind layers (index.css)

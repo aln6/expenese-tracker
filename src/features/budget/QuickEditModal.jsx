@@ -1,8 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import BottomSheet from '@/components/ui/BottomSheet';
+import { MAX_NAME_LENGTH } from '@/utils/budget';
 import { parseNonNegativeRupeeAmount } from '@/utils/currency';
+import { formatMonthLabel, getCurrentMonthKey } from '@/utils/date';
 
 const FIELD_CONFIG = {
+  name: {
+    title: 'Name',
+    label: 'YOUR NAME',
+    helper: 'Thankan Chettan will call you this.',
+    isText: true,
+  },
   salary: {
     title: 'Monthly Salary',
     label: 'MONTHLY SALARY',
@@ -15,7 +23,7 @@ const FIELD_CONFIG = {
   },
 };
 
-export default function QuickEditModal({ field, value, onClose, onSave }) {
+export default function QuickEditModal({ field, value, monthKey, onClose, onSave }) {
   const [inputVal, setInputVal] = useState('');
   const inputRef = useRef(null);
 
@@ -31,10 +39,20 @@ export default function QuickEditModal({ field, value, onClose, onSave }) {
 
   const config = field ? FIELD_CONFIG[field] : null;
 
+  const monthLabel = formatMonthLabel(monthKey);
+  const scopeNote =
+    monthKey < getCurrentMonthKey()
+      ? `This changes ${monthLabel} only.`
+      : `Applies from ${monthLabel}. Earlier months stay the same.`;
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!field) return;
-    onSave(field, parseNonNegativeRupeeAmount(inputVal));
+    if (!config.isText) {
+      onSave(field, parseNonNegativeRupeeAmount(inputVal));
+    } else if (inputVal.trim()) {
+      onSave(field, inputVal.trim());
+    }
   };
 
   return (
@@ -56,19 +74,20 @@ export default function QuickEditModal({ field, value, onClose, onSave }) {
               {config.label}
             </label>
             <div className="flex items-center rounded-md border border-light-outline-variant dark:border-[#2A2F3A] bg-light-surface-container-low dark:bg-[#222630] px-gutter-lg py-gutter-md focus-within:border-light-primary dark:focus-within:border-white">
-              <span
-                className="font-headline text-headline-md text-light-on-surface dark:text-[#F3F4F6] mr-gutter-xs"
-                aria-hidden="true"
-              >
-                ₹
-              </span>
+              {!config.isText && (
+                <span
+                  className="font-headline text-headline-md text-light-on-surface dark:text-[#F3F4F6] mr-gutter-xs"
+                  aria-hidden="true"
+                >
+                  ₹
+                </span>
+              )}
               <input
                 ref={inputRef}
                 id="quick-edit-input"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                step="1"
+                {...(config.isText
+                  ? { type: 'text', autoComplete: 'given-name', maxLength: MAX_NAME_LENGTH, required: true }
+                  : { type: 'number', inputMode: 'numeric', min: '0', step: '1' })}
                 value={inputVal}
                 onChange={(e) => setInputVal(e.target.value)}
                 className="w-full bg-transparent border-0 p-0 font-headline text-headline-md text-light-on-surface dark:text-[#F3F4F6] tabular-nums focus:ring-0 focus:outline-none"
@@ -76,6 +95,7 @@ export default function QuickEditModal({ field, value, onClose, onSave }) {
             </div>
             <p className="font-body text-body-sm text-light-on-surface-variant dark:text-[#9CA3AF] pt-1">
               {config.helper}
+              {!config.isText && ` ${scopeNote}`}
             </p>
           </div>
 

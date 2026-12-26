@@ -111,3 +111,54 @@
     opacity: 1;
   }
 }
+
+/* Savings slider in onboarding: --filled is how much of the track is red */
+.savings-slider {
+  --track: #E5E7EB;
+  appearance: none;
+  display: block;
+  height: 26px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dark .savings-slider {
+  --track: #2A2F3A;
+}
+
+.savings-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #B8220B var(--filled), var(--track) var(--filled));
+}
+
+.savings-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #B8220B var(--filled), var(--track) var(--filled));
+}
+
+.savings-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -9px;
+  border-radius: 9999px;
+  border: 6px solid #B8220B;
+  background: #FFFFFF;
+}
+
+.savings-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 6px solid #B8220B;
+  background: #FFFFFF;
+}
+
+.savings-slider:focus-visible {
+  outline: 2px solid #9E1B08;
+  outline-offset: 4px;
+  border-radius: 9999px;
+}

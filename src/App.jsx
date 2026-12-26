@@ -113,9 +113,14 @@ export default function App() {
     showToast('Expense deleted');
   };
 
-  const handleQuickEditSave = (field, numericValue) => {
-    updateSettings({ [field]: numericValue });
+  const handleQuickEditSave = (field, value) => {
     setQuickEditField(null);
+    if (field === 'name') {
+      updateName(value);
+      showToast('Name updated');
+      return;
+    }
+    updateSettings({ [field]: value });
     emitMascotEvent(field === 'salary' ? 'salary_updated' : 'savings_updated');
     showToast(field === 'salary' ? 'Salary updated' : 'Savings target updated');
   };
@@ -127,6 +132,13 @@ export default function App() {
   };
 
   const handleOnboardingAnswers = (answers) => {
+    if (settings.salary > 0 || expenses.length > 0) {
+      // They already know the app, so go straight to Home. Changed numbers count from this month on
+      updateName(answers.name);
+      updateSettings(answers.settings);
+      setOnboarding('done');
+      return;
+    }
     completeOnboarding(answers);
     setOnboarding('profile');
     setActiveTab('setup');
@@ -143,7 +155,7 @@ export default function App() {
         {splashActive && <SplashScreen onComplete={() => setSplashActive(false)} />}
         <Suspense fallback={<div className="crimson-gradient fixed inset-0" />}>
           <OnboardingView
-            isReturningUser={settings.salary > 0 || expenses.length > 0}
+            savedSettings={settings.salary > 0 || expenses.length > 0 ? settings : null}
             isRevealed={!splashActive}
             onComplete={handleOnboardingAnswers}
           />
@@ -212,7 +224,7 @@ export default function App() {
           <ProfileView
             profileName={profileName}
             isWelcome={onboarding === 'profile'}
-            onUpdateName={updateName}
+            onEdit={setQuickEditField}
             settings={settings}
             categories={categories}
             expenses={expenses}
@@ -222,7 +234,6 @@ export default function App() {
               setOnboarding('done');
               setActiveTab('home');
             }}
-            onUpdateSettings={updateSettings}
             onAddCategory={addCategory}
             onRemoveCategory={removeCategory}
             onSelectMonthAndGoHome={(mk) => {
@@ -282,7 +293,8 @@ export default function App() {
         <Suspense fallback={null}>
           <QuickEditModal
             field={quickEditField}
-            value={quickEditField ? settings[quickEditField] : 0}
+            value={quickEditField === 'name' ? profileName : settings[quickEditField]}
+            monthKey={selectedMonthKey}
             onClose={() => setQuickEditField(null)}
             onSave={handleQuickEditSave}
           />
