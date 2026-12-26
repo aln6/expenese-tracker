@@ -62,7 +62,7 @@
 
 ### Onboarding & Profile (Completed)
 - New visitors have no default salary. Thankan Chettan asks name and salary, a slider page asks how much to save, then the profile page opens. People with saved data get one page with their numbers filled in and only add a name.
-- `ProfileView.jsx` replaces `BudgetSetup.jsx`: a list of name, salary, savings target, categories, saved months (with reset) and sarcasm mode. Each row opens its own sheet. The settings icon is now the person's initial.
+- `ProfileView.jsx` replaces `BudgetSetup.jsx`: a list of name, salary, savings target, categories, saved months (with reset) and sarcasm mode. Each row opens its own sheet. Log out can keep the data (only the name is cleared) or erase everything after a second confirmation. The settings icon is now the person's initial.
 - Salary and savings target are saved per month (`src/features/budget/utils/monthlySettings.js`).
 
 ---

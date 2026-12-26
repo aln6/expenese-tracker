@@ -3,6 +3,7 @@ import Avatar from '@/components/common/Avatar';
 import BottomSheet from '@/components/ui/BottomSheet';
 import { useSarcasmMode } from '@/features/mascot/useSarcasmMode';
 import CategoryManager from '@/features/settings/components/CategoryManager';
+import LogoutOptions from '@/features/settings/components/LogoutOptions';
 import SavedMonths from '@/features/settings/components/SavedMonths';
 import { formatINRPlain } from '@/utils/currency';
 
@@ -39,8 +40,10 @@ export default function ProfileView({
   onRemoveCategory,
   onSelectMonthAndGoHome,
   onResetCurrentMonth,
+  onLogout,
+  onEraseAll,
 }) {
-  const [openSheet, setOpenSheet] = useState(null); // 'categories' | 'months'
+  const [openSheet, setOpenSheet] = useState(null); // 'categories' | 'months' | 'logout'
   const { sarcasmEnabled, toggleSarcasm } = useSarcasmMode();
   const closeSheet = useCallback(() => setOpenSheet(null), []);
 
@@ -71,7 +74,7 @@ export default function ProfileView({
         </div>
       </section>
 
-      <main className="px-[22px] pt-4 pb-4">
+      <main className={`px-[22px] pt-4 ${isWelcome ? 'pb-10' : 'pb-4'}`}>
         <ul className="divide-y divide-black/[0.07] dark:divide-white/10 border-b border-black/[0.07] dark:border-white/10">
           <Row label="Name" value={profileName} onClick={() => onEdit('name')} />
           <Row
@@ -119,6 +122,17 @@ export default function ProfileView({
                 }`}
               >
                 {sarcasmEnabled ? 'On' : 'Off'}
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" onClick={() => setOpenSheet('logout')} className={ROW_CLASS}>
+              <span className="font-medium text-[#BF0715] dark:text-red-400">Log out</span>
+              <span
+                className="material-symbols-outlined text-[20px] text-[#BF0715] dark:text-red-400"
+                aria-hidden="true"
+              >
+                logout
               </span>
             </button>
           </li>
@@ -170,6 +184,17 @@ export default function ProfileView({
           onSelectMonthAndGoHome={onSelectMonthAndGoHome}
           onResetCurrentMonth={onResetCurrentMonth}
         />
+      </BottomSheet>
+
+      <BottomSheet
+        isOpen={openSheet === 'logout'}
+        onClose={closeSheet}
+        title="Log out?"
+        titleId="logout-sheet-title"
+        closeLabel="Close log out"
+        scrollable
+      >
+        <LogoutOptions onLogout={onLogout} onEraseAll={onEraseAll} />
       </BottomSheet>
     </div>
   );

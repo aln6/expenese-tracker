@@ -90,6 +90,15 @@ export function loadBudgetState() {
   }
 }
 
+/** Removes everything the app has saved on this device. */
+export function eraseAllData() {
+  try {
+    Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // Ignore if storage is unavailable
+  }
+}
+
 export function saveBudgetState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));

@@ -9,6 +9,8 @@ import SplashScreen from '@/features/splash/components/SplashScreen';
 import { shouldPlaySplash } from '@/features/splash/utils/splashFrequency';
 import { useTheme } from '@/hooks/useTheme';
 import { useToast } from '@/hooks/useToast';
+import { eraseAllData } from '@/utils/budget';
+import { getCurrentMonthKey } from '@/utils/date';
 
 const AnalyticsView = React.lazy(() => import('@/features/analytics/AnalyticsView'));
 const HistoryView = React.lazy(() => import('@/features/history/HistoryView'));
@@ -144,6 +146,19 @@ export default function App() {
     setActiveTab('setup');
   };
 
+  // The data stays: without a name, the app asks who is using it again
+  const handleLogout = () => {
+    updateName('');
+    setSelectedMonthKey(getCurrentMonthKey());
+    setActiveTab('home');
+    setOnboarding('questions');
+  };
+
+  const handleEraseAll = () => {
+    eraseAllData();
+    window.location.reload();
+  };
+
   const handleSelectMonth = (mk) => {
     setSelectedMonthKey(mk);
     emitMascotEvent('month_changed');
@@ -242,6 +257,8 @@ export default function App() {
               setActiveTab('home');
             }}
             onResetCurrentMonth={handleResetCurrentMonth}
+            onLogout={handleLogout}
+            onEraseAll={handleEraseAll}
           />
         </Suspense>
       )}
