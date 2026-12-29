@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '@/components/common/Icon';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: 'home' },
@@ -34,13 +35,7 @@ export default function BottomNav({ activeTab, onSelectTab, onAddClick, mascotSl
                     : 'w-11 text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#222630] hover:text-[#111111] dark:hover:text-[#F3F4F6]'
                 }`}
               >
-                <span
-                  className="material-symbols-outlined text-[21px] shrink-0"
-                  style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                  aria-hidden="true"
-                >
-                  {item.icon}
-                </span>
+                <Icon name={item.icon} className="text-[21px]" strokeWidth={isActive ? 2.75 : 2.25} />
                 {isActive && (
                   <span className="font-body text-[14px] leading-none font-bold tracking-normal whitespace-nowrap">
                     {item.label}
@@ -59,9 +54,7 @@ export default function BottomNav({ activeTab, onSelectTab, onAddClick, mascotSl
             aria-label="Log new expense"
             className="pointer-events-auto w-14 h-14 rounded-full shrink-0 flex items-center justify-center bg-[#111111] dark:bg-white text-white dark:text-[#111111] shadow-lg transition-transform duration-tap-feedback ease-tap-feedback active:scale-95 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] dark:focus-visible:ring-white focus-visible:ring-offset-2"
           >
-            <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
-              add
-            </span>
+            <Icon name="add" className="text-[26px]" />
           </button>
         </div>
       </div>

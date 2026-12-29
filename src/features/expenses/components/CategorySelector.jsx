@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Icon from '@/components/common/Icon';
 import { MAX_CATEGORY_LENGTH } from '@/utils/budget';
 
 export default function CategorySelector({
@@ -59,9 +60,7 @@ export default function CategorySelector({
           onClick={() => setShowCustomInput((prev) => !prev)}
           className="inline-flex items-center gap-gutter-xs rounded-full px-gutter-md py-gutter-sm font-label text-label-lg border border-dashed border-light-outline dark:border-[#3A404E] text-light-on-surface-variant dark:text-[#9CA3AF] hover:border-light-primary dark:hover:border-white hover:text-light-on-surface dark:hover:text-[#F3F4F6] transition-colors duration-tap-feedback"
         >
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-            add
-          </span>
+          <Icon name="add" className="text-[16px]" />
           <span>Add Category</span>
         </button>
       </div>

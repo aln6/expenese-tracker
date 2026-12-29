@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '@/components/common/Icon';
 
 function getInitial(name) {
   const trimmed = name.trim();
@@ -19,7 +20,7 @@ export default function Avatar({ name, className = '' }) {
       aria-hidden="true"
       className={`inline-flex items-center justify-center rounded-full bg-white text-[#B8220B] font-sans font-bold select-none ${className}`}
     >
-      {initial || <span className="material-symbols-outlined text-[1.2em]">person</span>}
+      {initial || <Icon name="person" className="text-[1.2em]" />}
     </span>
   );
 }

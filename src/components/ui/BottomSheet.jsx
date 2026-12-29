@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import Icon from '@/components/common/Icon';
 import { useBackLayer } from '@/hooks/useBackLayer';
 import { useVisualViewport } from '@/hooks/useVisualViewport';
 
@@ -130,9 +131,7 @@ export default function BottomSheet({
               aria-label={closeLabel}
               className="tap-target inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low dark:bg-[#222630] text-light-on-surface dark:text-[#F3F4F6] hover:bg-light-surface-container dark:hover:bg-[#2C313E] transition-colors duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-white"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                close
-              </span>
+              <Icon name="close" className="text-[18px]" />
             </button>
           </div>
         </div>

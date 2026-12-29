@@ -24,18 +24,6 @@
   }
 }
 
-.material-symbols-outlined {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
-}
-
 .crimson-gradient {
   background: linear-gradient(180deg, #5A0B05 0%, #B8220B 52%, #F37021 100%);
 }

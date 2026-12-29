@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import Avatar from '@/components/common/Avatar';
+import Icon from '@/components/common/Icon';
 import BottomSheet from '@/components/ui/BottomSheet';
 import { useSarcasmMode } from '@/features/mascot/useSarcasmMode';
 import BackupPanel from '@/features/settings/components/BackupPanel';
@@ -18,9 +19,7 @@ function Row({ label, value, onClick }) {
         <span className="shrink-0 font-medium text-[#111111] dark:text-[#F3F4F6]">{label}</span>
         <span className="min-w-0 flex items-center gap-0.5 text-[#6B7280] dark:text-[#9CA3AF] tabular-nums">
           <span className="truncate">{value}</span>
-          <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
-            chevron_right
-          </span>
+          <Icon name="chevron_right" className="text-[18px]" />
         </span>
       </button>
     </li>
@@ -61,9 +60,7 @@ export default function ProfileView({
             aria-label="Go back to Budget Home"
             className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white hover:bg-white/25 transition-transform duration-tap-feedback ease-tap-feedback active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-              chevron_left
-            </span>
+            <Icon name="chevron_left" className="text-[22px]" />
           </button>
           <p className="font-sans text-base font-semibold text-center">Profile</p>
           <div aria-hidden="true" />
@@ -130,12 +127,7 @@ export default function ProfileView({
           <li>
             <button type="button" onClick={() => setOpenSheet('logout')} className={ROW_CLASS}>
               <span className="font-medium text-[#BF0715] dark:text-red-400">Log out</span>
-              <span
-                className="material-symbols-outlined text-[20px] text-[#BF0715] dark:text-red-400"
-                aria-hidden="true"
-              >
-                logout
-              </span>
+              <Icon name="logout" className="text-[20px] text-[#BF0715] dark:text-red-400" />
             </button>
           </li>
         </ul>

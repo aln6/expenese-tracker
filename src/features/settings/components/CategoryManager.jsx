@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Icon from '@/components/common/Icon';
 import { MAX_CATEGORY_LENGTH } from '@/utils/budget';
 
 export default function CategoryManager({
@@ -102,9 +103,7 @@ export default function CategoryManager({
               aria-label={`Remove ${cat} category`}
               className="inline-flex items-center justify-center w-8 h-8 -my-1 -mr-1 rounded-full text-light-on-surface-variant dark:text-[#9CA3AF] hover:bg-light-surface-container dark:hover:bg-[#2C313E] hover:text-light-on-surface dark:hover:text-[#F3F4F6] transition-colors disabled:opacity-30"
             >
-              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                close
-              </span>
+              <Icon name="close" className="text-[14px]" />
             </button>
           </span>
         ))}

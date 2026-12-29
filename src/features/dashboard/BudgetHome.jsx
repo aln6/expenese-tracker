@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '@/components/common/Icon';
 import HeroBalanceCard from '@/features/dashboard/components/HeroBalanceCard';
 import ExpenseRow from '@/features/expenses/components/ExpenseRow';
 import { sortExpensesDesc } from '@/features/expenses/utils/expenseUtils';
@@ -46,9 +47,7 @@ export default function BudgetHome({
             onClick={onAddExpense}
             className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F3F4F6] dark:bg-[#171A21] hover:bg-[#E5E7EB] dark:hover:bg-[#222630] text-[#111111] dark:text-[#F3F4F6] py-3 px-3 text-sm font-semibold whitespace-nowrap transition-all duration-tap-feedback active:scale-[0.98]"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              add
-            </span>
+            <Icon name="add" className="text-[18px]" />
             <span>Add Expense</span>
           </button>
 
@@ -88,9 +87,7 @@ export default function BudgetHome({
               onClick={onAddExpense}
               className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-dashed border-black/15 dark:border-white/15 bg-[#F9FAFB] dark:bg-[#171A21] text-[#111111] dark:text-[#F3F4F6] px-4 py-5 text-sm font-medium hover:bg-[#F3F4F6] dark:hover:bg-[#222630] transition-colors active:scale-[0.99]"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                add
-              </span>
+              <Icon name="add" className="text-[18px]" />
               <span>Log your first expense for {formatMonthLabel(selectedMonthKey)}</span>
             </button>
           ) : (

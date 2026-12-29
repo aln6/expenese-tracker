@@ -1,5 +1,6 @@
 import React from 'react';
 import CategoryIcon from '@/components/common/CategoryIcon';
+import Icon from '@/components/common/Icon';
 import { formatINRPlain } from '@/utils/currency';
 import { formatExpenseDate } from '@/utils/date';
 
@@ -34,12 +35,7 @@ export default function ExpenseRow({ expense, onSelect }) {
           <span className="font-sans text-sm font-semibold tracking-tight text-[#111111] dark:text-[#F3F4F6] tabular-nums">
             ₹{formatINRPlain(expense.amount)}
           </span>
-          <span
-            className="material-symbols-outlined text-[16px] text-[#9CA3AF]"
-            aria-hidden="true"
-          >
-            more_horiz
-          </span>
+          <Icon name="more_horiz" className="text-[16px] text-[#9CA3AF]" />
         </div>
       </button>
     </li>

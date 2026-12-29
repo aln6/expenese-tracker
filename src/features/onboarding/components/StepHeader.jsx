@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '@/components/common/Icon';
 import { STEPS } from '@/features/onboarding/onboardingSteps';
 
 export default function StepHeader({ index, onBack }) {
@@ -11,9 +12,7 @@ export default function StepHeader({ index, onBack }) {
           aria-label="Back to the previous question"
           className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/15 border border-white/20 text-white active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-            arrow_back
-          </span>
+          <Icon name="arrow_back" className="text-[20px]" />
         </button>
       ) : (
         <div aria-hidden="true" />

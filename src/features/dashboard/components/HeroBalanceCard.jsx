@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '@/components/common/Icon';
 import TopHeader from '@/components/layout/TopHeader';
 import { formatINR, formatINRPlain } from '@/utils/currency';
 import { formatMonthLabel, getCurrentMonthKey } from '@/utils/date';
@@ -105,9 +106,7 @@ export default function HeroBalanceCard({
             className="tap-target inline-flex items-center gap-1 text-white font-medium transition-opacity active:opacity-75"
           >
             <span>of ₹{formatINRPlain(salary)} salary</span>
-            <span className="material-symbols-outlined text-[13px] opacity-80" aria-hidden="true">
-              edit
-            </span>
+            <Icon name="edit" className="text-[13px] opacity-80" />
           </button>
           <span className="text-white font-medium tabular-nums">
             {salary > 0 && `${percentUsed}% · `}₹{formatINRPlain(totalSpent)} spent

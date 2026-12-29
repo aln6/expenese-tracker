@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Icon from '@/components/common/Icon';
 import { filterExpensesByMonth, sumExpenses } from '@/features/expenses/utils/expenseUtils';
 import { formatINRPlain } from '@/utils/currency';
 import { formatMonthLabel } from '@/utils/date';
@@ -41,12 +42,7 @@ export default function SavedMonths({
                     {monthItems.length} {monthItems.length === 1 ? 'entry' : 'entries'} · ₹
                     {formatINRPlain(monthTotal)}
                   </span>
-                  <span
-                    className="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-[#9CA3AF]"
-                    aria-hidden="true"
-                  >
-                    chevron_right
-                  </span>
+                  <Icon name="chevron_right" className="text-[18px] text-light-on-surface-variant dark:text-[#9CA3AF]" />
                 </div>
               </button>
             </li>

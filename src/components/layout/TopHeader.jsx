@@ -1,5 +1,6 @@
 import React from 'react';
 import Avatar from '@/components/common/Avatar';
+import Icon from '@/components/common/Icon';
 import { formatMonthLabel, getCurrentMonthKey, shiftMonthKey } from '@/utils/date';
 
 export default function TopHeader({
@@ -44,9 +45,7 @@ export default function TopHeader({
             isGradient ? 'focus-visible:ring-white' : 'focus-visible:ring-light-primary dark:focus-visible:ring-white'
           } ${pillBtnClass}`}
         >
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-            {isDark ? 'light_mode' : 'dark_mode'}
-          </span>
+          <Icon name={isDark ? 'light_mode' : 'dark_mode'} className="text-[20px]" />
         </button>
 
         {/* Centered Frosted Pill Month Switcher */}
@@ -58,9 +57,7 @@ export default function TopHeader({
               aria-label="Previous month"
               className={`tap-target inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors duration-tap-feedback ${arrowBtnClass}`}
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                chevron_left
-              </span>
+              <Icon name="chevron_left" className="text-[18px]" />
             </button>
 
             <span className={`px-3 py-1 font-sans text-xs font-semibold tracking-wide select-none ${labelClass}`}>
@@ -73,9 +70,7 @@ export default function TopHeader({
               aria-label="Next month"
               className={`tap-target inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors duration-tap-feedback ${arrowBtnClass}`}
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                chevron_right
-              </span>
+              <Icon name="chevron_right" className="text-[18px]" />
             </button>
           </div>
         </div>
@@ -101,9 +96,7 @@ export default function TopHeader({
               isGradient ? 'bg-white text-[#9E1B08]' : pillBtnClass
             }`}
           >
-            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-              undo
-            </span>
+            <Icon name="undo" className="text-[14px]" />
             Back to {formatMonthLabel(currentMonthKey)}
           </button>
         </div>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Icon from '@/components/common/Icon';
 import SpeechBubble from '@/features/mascot/components/SpeechBubble';
 import UncleModel from '@/features/mascot/UncleModel';
 import { useMascotAnimator } from '@/features/mascot/hooks/useMascotAnimator';
@@ -215,9 +216,7 @@ export default function MascotStage({
             title="Hide Thankan Chettan"
             className="pointer-events-auto absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white/90 dark:bg-[#1C1E24]/90 border border-[#E5E7EB] dark:border-[#41444C] text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white flex items-center justify-center shadow-sm hover:opacity-100 focus-visible:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B08]"
           >
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-              close
-            </span>
+            <Icon name="close" className="text-[16px]" />
           </button>
         )}
       </div>

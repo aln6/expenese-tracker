@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '@/components/common/Icon';
 import { formatExpenseDate, getTodayDateStr, getYesterdayDateStr } from '@/utils/date';
 
 export default function DateQuickPicker({
@@ -67,9 +68,7 @@ export default function DateQuickPicker({
               : 'bg-light-surface-container-low dark:bg-[#222630] text-light-on-surface dark:text-[#F3F4F6] hover:bg-light-surface-container dark:hover:bg-[#2C313E]'
           }`}
         >
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-            calendar_today
-          </span>
+          <Icon name="calendar_today" className="text-[16px]" />
           <span>{dateMode === 'Pick Date' && date ? formatExpenseDate(date) : 'Pick Date'}</span>
         </button>
       </div>

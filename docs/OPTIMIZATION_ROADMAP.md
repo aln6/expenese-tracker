@@ -72,6 +72,7 @@
 - Backup and restore as a file (`src/utils/backup.js`), in the profile and on the first onboarding screen.
 - Home says what can be spent in plain words (`describeBalance` in `HeroBalanceCard.jsx`).
 - Thankan Chettan greets once and leaves when there is an expense list. Taps go through him to the rows. He returns when asked, or when the budget has just been overspent.
+- Interface icons are drawn by `src/components/common/Icon.jsx` (lucide). Don't go back to an icon font: when it fails to load, its icon names show as words.
 - `useBackLayer` lets the phone's back button close sheets and pages. `src/sw.js` opens the app offline; `vite.config.js` fills in its file list at build time.
 
 ---
