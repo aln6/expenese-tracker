@@ -226,7 +226,6 @@ export default function App() {
           onQuickEditSavings={() => setQuickEditField('savingsTarget')}
           onAddExpense={handleOpenAdd}
           onSeeAllHistory={() => openHistory()}
-          onCallMascot={() => emitMascotEvent('called')}
           onEditExpense={handleOpenEdit}
         />
       )}

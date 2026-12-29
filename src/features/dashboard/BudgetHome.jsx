@@ -20,7 +20,6 @@ export default function BudgetHome({
   onAddExpense,
   onSeeAllHistory,
   onEditExpense,
-  onCallMascot,
 }) {
   const { monthExpenses, isOverBudget } = metrics;
   const recentExpenses = sortExpensesDesc(monthExpenses).slice(0, 5);
@@ -100,16 +99,6 @@ export default function BudgetHome({
                 />
               ))}
             </ul>
-          )}
-
-          {recentExpenses.length > 0 && (
-            <button
-              type="button"
-              onClick={onCallMascot}
-              className="self-start min-h-[44px] rounded-full bg-[#F3F4F6] dark:bg-[#171A21] px-4 font-sans text-[13px] font-semibold text-[#111111] dark:text-[#F3F4F6] active:scale-[0.98]"
-            >
-              Ask Thankan Chettan
-            </button>
           )}
         </section>
       </main>

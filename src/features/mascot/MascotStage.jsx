@@ -23,7 +23,7 @@ export default function MascotStage({
   const [activeText, setActiveText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isCalled, setIsCalled] = useState(false);
+  const [hasNews, setHasNews] = useState(false);
 
   // Greeting over the list, he fades out as soon as someone scrolls through it
   useEffect(() => {
@@ -94,17 +94,16 @@ export default function MascotStage({
     const justOverspent = mood === 'mood_shocked' && prevMoodRef.current !== 'mood_shocked';
     prevMoodRef.current = mood;
 
-    // Once away, he only comes back when asked, or when the budget has just been broken
-    if (dismissed && !isSuppressed && (mascotEvent.type === 'called' || justOverspent)) {
-      const isCall = mascotEvent.type === 'called';
-      arrivalEventRef.current = isCall ? { type: 'tap' } : mascotEvent;
-      setIsCalled(true);
+    // Once away, he only comes back when the budget has just been broken
+    if (dismissed && !isSuppressed && justOverspent) {
+      arrivalEventRef.current = mascotEvent;
+      setHasNews(true);
       triggerRestore();
       return;
     }
     if (dismissed || isSuppressed || animState === 'entering' || animState === 'hidden') return;
 
-    pickAndShowDialogue(mascotEvent.type === 'called' ? 'tap' : mascotEvent.type, mascotEvent.expense || null);
+    pickAndShowDialogue(mascotEvent.type, mascotEvent.expense || null);
     triggerReaction();
   }, [mascotEvent, mood, dismissed, isSuppressed, animState, pickAndShowDialogue, triggerReaction, triggerRestore]);
 
@@ -134,7 +133,7 @@ export default function MascotStage({
   // He has said his line. With a list under him, he leaves
   const handleBubbleDone = () => {
     setBubbleVisible(false);
-    setIsCalled(false);
+    setHasNews(false);
     if (hasList) triggerDismiss();
   };
 
@@ -148,7 +147,7 @@ export default function MascotStage({
     return null;
   }
 
-  if (dismissed && hasList) return null; // the list has its own button to call him
+  if (dismissed && hasList) return null;
 
   if (dismissed) {
     return (
@@ -172,9 +171,9 @@ export default function MascotStage({
   return (
     <div
       className={`absolute bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-end transition-[opacity,visibility] duration-200 ${
-        splashActive || (isScrolled && !isCalled) ? 'opacity-0 invisible' : 'opacity-100'
+        splashActive || (isScrolled && !hasNews) ? 'opacity-0 invisible' : 'opacity-100'
       } ${hasList ? 'tap-through' : ''}`}
-      aria-hidden={splashActive || (isScrolled && !isCalled) || undefined}
+      aria-hidden={splashActive || (isScrolled && !hasNews) || undefined}
       aria-label="Thankan Chettan mascot area"
     >
       {/* Speech Bubble positioned to the left of Thankan Chettan, pointing toward his mouth */}
