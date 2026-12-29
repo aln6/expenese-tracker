@@ -37,6 +37,7 @@ Use this skill during general application development, refactoring, architecture
 - Never silently discard user expenses, custom categories, or budget settings.
 - Do not change financial calculation formulas (`calculateMonthMetrics` in `src/features/budget/utils/budgetCalculations.js`) during unrelated refactoring; require explicit approval for business-rule changes.
 - Keep pure currency (`src/utils/currency.js`), date (`src/utils/date.js`), expense (`src/features/expenses/utils/expenseUtils.js`), analytics (`src/features/analytics/utils/analyticsCalculations.js`), and budget (`src/features/budget/utils/budgetCalculations.js`) calculations separate from presentation and `localStorage` (`src/utils/budget.js`).
+- Never let a payload overwrite a generated expense `id`; every expense must have a unique one.
 - Handle invalid, missing, or private-mode `localStorage` safely.
 
 ## 4. UI & Branding

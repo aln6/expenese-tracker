@@ -7,10 +7,11 @@ import MascotStage from '@/features/mascot/MascotStage';
 import { useSarcasmMode } from '@/features/mascot/useSarcasmMode';
 import SplashScreen from '@/features/splash/components/SplashScreen';
 import { shouldPlaySplash } from '@/features/splash/utils/splashFrequency';
+import { useBackLayer } from '@/hooks/useBackLayer';
 import { useTheme } from '@/hooks/useTheme';
 import { useToast } from '@/hooks/useToast';
 import { eraseAllData } from '@/utils/budget';
-import { getCurrentMonthKey } from '@/utils/date';
+import { formatMonthLabel, getCurrentMonthKey } from '@/utils/date';
 
 const AnalyticsView = React.lazy(() => import('@/features/analytics/AnalyticsView'));
 const HistoryView = React.lazy(() => import('@/features/history/HistoryView'));
@@ -32,6 +33,7 @@ export default function App() {
     setSelectedMonthKey,
     saveExpense,
     deleteExpense,
+    restoreExpenses,
     addCategory,
     removeCategory,
     updateSettings,
@@ -41,13 +43,14 @@ export default function App() {
   } = useBudgetStore();
 
   const { isDark, toggleTheme } = useTheme();
-  const { toastMessage, showToast } = useToast();
+  const { toast, showToast, dismissToast } = useToast();
   const { sarcasmEnabled } = useSarcasmMode();
 
   const [activeTab, setActiveTab] = useState('home');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
   const [quickEditField, setQuickEditField] = useState(null);
+  const [historyCategory, setHistoryCategory] = useState('All');
   const [mascotEvent, setMascotEvent] = useState(null);
   const [splashActive, setSplashActive] = useState(() => shouldPlaySplash());
   const mascotAnchorRef = useRef(null);
@@ -79,6 +82,18 @@ export default function App() {
     };
   }, []);
 
+  // The phone's back button goes from any page to Home before it leaves the app
+  const goHome = () => {
+    setOnboarding((prev) => (prev === 'profile' ? 'done' : prev));
+    setActiveTab('home');
+  };
+  useBackLayer(onboarding !== 'questions' && activeTab !== 'home', goHome);
+
+  const openHistory = (category = 'All') => {
+    setHistoryCategory(category);
+    setActiveTab('history');
+  };
+
   const emitMascotEvent = (type, expense = null) => {
     setMascotEvent((prev) => ({
       type,
@@ -102,8 +117,16 @@ export default function App() {
     saveExpense(payload);
     setSheetOpen(false);
     setEditingExpense(null);
+    if (payload.monthKey !== selectedMonthKey) {
+      // Stay on this month, but say where it went
+      showToast(`Saved in ${formatMonthLabel(payload.monthKey)}`, {
+        label: 'View',
+        onClick: () => handleSelectMonth(payload.monthKey),
+      });
+      return;
+    }
     emitMascotEvent(isEdit ? 'expense_edited' : 'expense_added', payload);
-    showToast('Expense saved');
+    showToast(isEdit ? 'Expense updated' : 'Expense saved');
   };
 
   const handleDeleteExpense = (id) => {
@@ -112,7 +135,9 @@ export default function App() {
     setSheetOpen(false);
     setEditingExpense(null);
     emitMascotEvent('expense_deleted', deleted);
-    showToast('Expense deleted');
+    if (deleted) {
+      showToast('Expense deleted', { label: 'Undo', onClick: () => restoreExpenses([deleted]) });
+    }
   };
 
   const handleQuickEditSave = (field, value) => {
@@ -128,9 +153,10 @@ export default function App() {
   };
 
   const handleResetCurrentMonth = () => {
+    const removed = metrics.monthExpenses;
     resetCurrentMonth();
     emitMascotEvent('month_reset');
-    showToast('Month expenses cleared');
+    showToast('Month cleared', { label: 'Undo', onClick: () => restoreExpenses(removed) });
   };
 
   const handleOnboardingAnswers = (answers) => {
@@ -184,7 +210,7 @@ export default function App() {
       {splashActive && (
         <SplashScreen onComplete={() => setSplashActive(false)} />
       )}
-      <Toast message={toastMessage} />
+      <Toast toast={toast} onDismiss={dismissToast} />
 
       {activeTab === 'home' && (
         <BudgetHome
@@ -199,7 +225,8 @@ export default function App() {
           onQuickEditSalary={() => setQuickEditField('salary')}
           onQuickEditSavings={() => setQuickEditField('savingsTarget')}
           onAddExpense={handleOpenAdd}
-          onSeeAllHistory={() => setActiveTab('history')}
+          onSeeAllHistory={() => openHistory()}
+          onCallMascot={() => emitMascotEvent('called')}
           onEditExpense={handleOpenEdit}
         />
       )}
@@ -214,7 +241,8 @@ export default function App() {
             onSelectMonth={setSelectedMonthKey}
             onOpenSetup={() => setActiveTab('setup')}
             profileName={profileName}
-            onSeeAllHistory={() => setActiveTab('history')}
+            onSeeAllHistory={() => openHistory()}
+            onOpenCategory={openHistory}
           />
         </Suspense>
       )}
@@ -222,6 +250,7 @@ export default function App() {
       {activeTab === 'history' && (
         <Suspense fallback={null}>
           <HistoryView
+            initialCategory={historyCategory}
             selectedMonthKey={selectedMonthKey}
             metrics={metrics}
             isDark={isDark}
@@ -245,10 +274,7 @@ export default function App() {
             expenses={expenses}
             selectedMonthKey={selectedMonthKey}
             savedMonthKeys={savedMonthKeys}
-            onBack={() => {
-              setOnboarding('done');
-              setActiveTab('home');
-            }}
+            onBack={goHome}
             onAddCategory={addCategory}
             onRemoveCategory={removeCategory}
             onSelectMonthAndGoHome={(mk) => {
@@ -266,7 +292,7 @@ export default function App() {
       {activeTab !== 'setup' && (
         <BottomNav
           activeTab={activeTab}
-          onSelectTab={setActiveTab}
+          onSelectTab={(tab) => (tab === 'history' ? openHistory() : setActiveTab(tab))}
           onAddClick={handleOpenAdd}
           mascotSlot={
             activeTab === 'home' ? (
@@ -310,6 +336,7 @@ export default function App() {
         <Suspense fallback={null}>
           <QuickEditModal
             field={quickEditField}
+            settings={settings}
             value={quickEditField === 'name' ? profileName : settings[quickEditField]}
             monthKey={selectedMonthKey}
             onClose={() => setQuickEditField(null)}

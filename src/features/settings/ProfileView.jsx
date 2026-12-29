@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import Avatar from '@/components/common/Avatar';
 import BottomSheet from '@/components/ui/BottomSheet';
 import { useSarcasmMode } from '@/features/mascot/useSarcasmMode';
+import BackupPanel from '@/features/settings/components/BackupPanel';
 import CategoryManager from '@/features/settings/components/CategoryManager';
 import LogoutOptions from '@/features/settings/components/LogoutOptions';
 import SavedMonths from '@/features/settings/components/SavedMonths';
@@ -43,7 +44,7 @@ export default function ProfileView({
   onLogout,
   onEraseAll,
 }) {
-  const [openSheet, setOpenSheet] = useState(null); // 'categories' | 'months' | 'logout'
+  const [openSheet, setOpenSheet] = useState(null); // 'categories' | 'months' | 'backup' | 'logout'
   const { sarcasmEnabled, toggleSarcasm } = useSarcasmMode();
   const closeSheet = useCallback(() => setOpenSheet(null), []);
 
@@ -97,6 +98,7 @@ export default function ProfileView({
             value={savedMonthKeys.length}
             onClick={() => setOpenSheet('months')}
           />
+          <Row label="Backup" value="Save or restore" onClick={() => setOpenSheet('backup')} />
           <li>
             <button
               type="button"
@@ -138,7 +140,7 @@ export default function ProfileView({
           </li>
         </ul>
         <p className="mt-4 text-center text-[12.5px] text-[#6B7280] dark:text-[#9CA3AF]">
-          Saved only on this phone. Clearing your browser data will erase it.
+          Saved only on this phone. Clearing your browser data or removing the app erases it, so keep a backup.
         </p>
       </main>
 
@@ -184,6 +186,17 @@ export default function ProfileView({
           onSelectMonthAndGoHome={onSelectMonthAndGoHome}
           onResetCurrentMonth={onResetCurrentMonth}
         />
+      </BottomSheet>
+
+      <BottomSheet
+        isOpen={openSheet === 'backup'}
+        onClose={closeSheet}
+        title="Backup"
+        titleId="backup-sheet-title"
+        closeLabel="Close backup"
+        scrollable
+      >
+        <BackupPanel />
       </BottomSheet>
 
       <BottomSheet

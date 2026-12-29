@@ -45,16 +45,13 @@ export function useBudgetStore() {
         ? prev.expenses.map((e) => (e.id === payload.id ? { ...e, ...payload } : e))
         : [
             {
-              id: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
               ...payload,
+              id: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             },
             ...prev.expenses,
           ];
       return { ...prev, expenses: nextExpenses };
     });
-    if (payload.monthKey && payload.monthKey !== selectedMonthKey) {
-      setSelectedMonthKey(payload.monthKey);
-    }
   };
 
   const deleteExpense = (id) => {
@@ -62,6 +59,11 @@ export function useBudgetStore() {
       ...prev,
       expenses: prev.expenses.filter((e) => e.id !== id),
     }));
+  };
+
+  // Puts deleted expenses back exactly as they were
+  const restoreExpenses = (removed) => {
+    setBudgetState((prev) => ({ ...prev, expenses: [...removed, ...prev.expenses] }));
   };
 
   const addCategory = (name) => {
@@ -121,6 +123,7 @@ export function useBudgetStore() {
     setSelectedMonthKey,
     saveExpense,
     deleteExpense,
+    restoreExpenses,
     addCategory,
     removeCategory,
     updateSettings,

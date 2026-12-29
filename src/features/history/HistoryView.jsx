@@ -7,7 +7,7 @@ import {
   sumExpenses,
 } from '@/features/expenses/utils/expenseUtils';
 import { formatINRPlain } from '@/utils/currency';
-import { formatMonthLabel } from '@/utils/date';
+import { formatMonthLabel, getCurrentMonthKey } from '@/utils/date';
 
 export default function HistoryView({
   selectedMonthKey,
@@ -18,8 +18,9 @@ export default function HistoryView({
   onOpenSetup,
   profileName,
   onEditExpense,
+  initialCategory = 'All',
 }) {
-  const [filterCategory, setFilterCategory] = useState('All');
+  const [filterCategory, setFilterCategory] = useState(initialCategory);
   const { monthExpenses } = metrics;
 
   const usedCategories = ['All', ...Array.from(new Set(monthExpenses.map((e) => e.category)))];
@@ -46,12 +47,15 @@ export default function HistoryView({
 
         <div className="flex flex-col items-center text-center pt-1 pb-2">
           <p className="text-white/80 text-sm font-medium mb-1 max-w-full truncate">
-            {activeCategory === 'All' ? 'Spent This Month' : `Spent on ${activeCategory}`}
+            {activeCategory === 'All' ? 'Spent' : `Spent on ${activeCategory}`}
+            {selectedMonthKey === getCurrentMonthKey()
+              ? ' This Month'
+              : ` in ${formatMonthLabel(selectedMonthKey)}`}
           </p>
           <h1 className="font-sans font-semibold tracking-tight text-5xl text-white tabular-nums">
             ₹{formatINRPlain(filteredTotal)}
           </h1>
-          <span className="mt-3 inline-flex items-center rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-4 py-1.5 text-xs font-medium text-white tabular-nums">
+          <span className="mt-3 inline-flex items-center rounded-full bg-black/20 border border-white/20 px-4 py-1.5 text-xs font-medium text-white tabular-nums">
             {filtered.length} {filtered.length === 1 ? 'expense' : 'expenses'}
           </span>
         </div>

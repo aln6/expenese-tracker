@@ -1,10 +1,45 @@
 import React from 'react';
 import TopHeader from '@/components/layout/TopHeader';
 import { formatINR, formatINRPlain } from '@/utils/currency';
+import { formatMonthLabel, getCurrentMonthKey } from '@/utils/date';
+
+/** What the balance means for the person, in one line and an optional second one. */
+function describeBalance({ metrics, savingsTarget, monthKey }) {
+  const { moneyLeft, isOverBudget, shortfall, safeDailySpend, daysRemaining, totalSpent } = metrics;
+  const currentKey = getCurrentMonthKey();
+  const target = `₹${formatINRPlain(savingsTarget)}`;
+
+  if (moneyLeft < 0) {
+    return { warning: true, main: `You overspent by ₹${formatINRPlain(-moneyLeft)}` };
+  }
+  if (isOverBudget) {
+    return { warning: true, main: `₹${formatINRPlain(shortfall)} short of your ${target} savings` };
+  }
+  if (monthKey < currentKey) {
+    if (totalSpent === 0) return { main: 'No expenses were saved this month' };
+    return { main: savingsTarget > 0 ? `You met your ${target} savings target` : 'You stayed within your salary' };
+  }
+
+  const stillSave = savingsTarget > 0 ? ` and still save ${target}` : '';
+  if (safeDailySpend === 0) {
+    return { main: 'Nothing left to spend', detail: savingsTarget > 0 ? `if you want to save ${target}` : '' };
+  }
+  if (monthKey > currentKey) {
+    return { main: `You can spend ₹${formatINRPlain(safeDailySpend)} a day`, detail: `that month${stillSave}` };
+  }
+  if (daysRemaining === 1) {
+    return { main: `You can spend ₹${formatINRPlain(safeDailySpend)} today`, detail: stillSave.trim() };
+  }
+  return {
+    main: `You can spend ₹${formatINRPlain(safeDailySpend)} a day`,
+    detail: `for the next ${daysRemaining} days${stillSave}`,
+  };
+}
 
 export default function HeroBalanceCard({
   selectedMonthKey,
   salary,
+  savingsTarget,
   metrics,
   isDark,
   onToggleTheme,
@@ -13,15 +48,9 @@ export default function HeroBalanceCard({
   profileName,
   onQuickEditSalary,
 }) {
-  const {
-    totalSpent,
-    moneyLeft,
-    percentSpent,
-    daysRemaining,
-    isOverBudget,
-    shortfall,
-    safeDailySpend,
-  } = metrics;
+  const { totalSpent, moneyLeft, percentSpent, percentUsed } = metrics;
+  const message = describeBalance({ metrics, savingsTarget, monthKey: selectedMonthKey });
+  const isCurrentMonth = selectedMonthKey === getCurrentMonthKey();
 
   return (
     <section
@@ -40,7 +69,9 @@ export default function HeroBalanceCard({
       />
 
       <div className="flex flex-col items-center text-center pt-1 pb-4">
-        <p className="text-white/80 text-sm font-medium mb-1">Money Left This Month</p>
+        <p className="text-white/85 text-sm font-medium mb-1">
+          {isCurrentMonth ? 'Money Left This Month' : `Money Left in ${formatMonthLabel(selectedMonthKey)}`}
+        </p>
         <h1
           id="hero-balance"
           className="font-sans font-semibold tracking-tight text-5xl text-white tabular-nums"
@@ -48,34 +79,30 @@ export default function HeroBalanceCard({
           {formatINR(moneyLeft)}
         </h1>
 
-        <div className="mt-3">
-          {isOverBudget ? (
-            <span
-              role="status"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#BF0715] border border-red-300/40 px-4 py-1.5 text-xs font-semibold text-white shadow-sm tabular-nums"
-            >
+        <div role="status" className="mt-3 flex flex-col items-center gap-1.5 tabular-nums">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold text-white ${
+              message.warning ? 'bg-[#BF0715] border-red-300/40' : 'bg-black/20 border-white/20'
+            }`}
+          >
+            {message.warning && (
               <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />
-              <span>₹{formatINRPlain(shortfall)} short of savings target</span>
-            </span>
-          ) : (
-            <span
-              role="status"
-              className="inline-flex items-center rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-4 py-1.5 text-xs font-medium text-white tabular-nums"
-            >
-              ₹{formatINRPlain(safeDailySpend)} / day safe · {daysRemaining}{' '}
-              {daysRemaining === 1 ? 'day' : 'days'} left
-            </span>
+            )}
+            {message.main}
+          </span>
+          {message.detail && (
+            <span className="max-w-[300px] text-[13px] font-medium text-white">{message.detail}</span>
           )}
         </div>
       </div>
 
-      <div className="mt-2 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4 flex flex-col gap-2.5">
+      <div className="mt-2 rounded-2xl bg-black/25 border border-white/15 p-4 flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs whitespace-nowrap">
           <button
             type="button"
             onClick={onQuickEditSalary}
             aria-label="Edit monthly salary"
-            className="inline-flex items-center gap-1 text-white/90 hover:text-white font-medium transition-opacity active:opacity-75"
+            className="tap-target inline-flex items-center gap-1 text-white font-medium transition-opacity active:opacity-75"
           >
             <span>of ₹{formatINRPlain(salary)} salary</span>
             <span className="material-symbols-outlined text-[13px] opacity-80" aria-hidden="true">
@@ -83,17 +110,17 @@ export default function HeroBalanceCard({
             </span>
           </button>
           <span className="text-white font-medium tabular-nums">
-            {percentSpent}% spent · ₹{formatINRPlain(totalSpent)} used
+            {salary > 0 && `${percentUsed}% · `}₹{formatINRPlain(totalSpent)} spent
           </span>
         </div>
 
         <div
-          className="w-full h-1.5 rounded-full bg-black/25 overflow-hidden"
+          className="w-full h-1.5 rounded-full bg-white/25 overflow-hidden"
           role="progressbar"
           aria-valuenow={percentSpent}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label={`${percentSpent}% of monthly salary spent`}
+          aria-label={`${percentUsed}% of monthly salary spent`}
         >
           <div
             className="h-full rounded-full bg-white transition-all duration-bar-fill ease-bar-fill"

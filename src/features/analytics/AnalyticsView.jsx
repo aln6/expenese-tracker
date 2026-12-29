@@ -17,6 +17,7 @@ export default function AnalyticsView({
   onOpenSetup,
   profileName,
   onSeeAllHistory,
+  onOpenCategory,
 }) {
   const { monthExpenses, totalSpent } = metrics;
   const breakdown = getCategoryBreakdown(monthExpenses);
@@ -57,10 +58,13 @@ export default function AnalyticsView({
               const isCompact = diameter < 100;
 
               return (
-                <div
+                <button
                   key={item.category}
+                  type="button"
+                  onClick={() => onOpenCategory(item.category)}
+                  aria-label={`${item.category}, ${item.percentage}%. See its expenses`}
                   style={{ width: `${diameter}px`, height: `${diameter}px` }}
-                  className="rounded-full bg-gradient-to-br from-white/30 via-white/10 to-transparent backdrop-blur-md border border-white/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] flex flex-col items-center justify-center p-2.5 text-center transition-transform duration-200 hover:scale-[1.03]"
+                  className="rounded-full bg-gradient-to-br from-white/30 via-white/10 to-transparent backdrop-blur-md border border-white/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] flex flex-col items-center justify-center p-2.5 text-center transition-transform duration-200 hover:scale-[1.03] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <CategoryIcon
                     category={item.category}
@@ -80,7 +84,7 @@ export default function AnalyticsView({
                   >
                     {item.percentage}%
                   </span>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -97,7 +101,7 @@ export default function AnalyticsView({
             <button
               type="button"
               onClick={onSeeAllHistory}
-              className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white transition-colors"
+              className="tap-target text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white transition-colors"
             >
               View All
             </button>
@@ -115,9 +119,11 @@ export default function AnalyticsView({
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {breakdown.map((item) => (
-              <div
+              <button
                 key={item.category}
-                className="rounded-2xl bg-[#F9FAFB] dark:bg-[#171A21] border border-black/5 dark:border-white/10 p-3.5 flex flex-col justify-between gap-2"
+                type="button"
+                onClick={() => onOpenCategory(item.category)}
+                className="text-left transition-transform active:scale-[0.98] rounded-2xl bg-[#F9FAFB] dark:bg-[#171A21] border border-black/5 dark:border-white/10 p-3.5 flex flex-col justify-between gap-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-sans text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] truncate">
@@ -131,7 +137,7 @@ export default function AnalyticsView({
                 <p className="font-sans text-base font-semibold text-[#111111] dark:text-[#F3F4F6] tabular-nums">
                   ₹{formatINRPlain(item.total)}
                 </p>
-              </div>
+              </button>
             ))}
           </div>
         )}

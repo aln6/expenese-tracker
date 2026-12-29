@@ -1,3 +1,5 @@
+import { roundToPaise } from '@/utils/currency';
+
 export function getCategoryBreakdown(monthExpenses) {
   const map = new Map();
   let total = 0;
@@ -17,6 +19,7 @@ export function getCategoryBreakdown(monthExpenses) {
     .sort((a, b) => b.total - a.total)
     .map((item) => ({
       ...item,
+      total: roundToPaise(item.total),
       percentage: total > 0 ? Math.round((item.total / total) * 100) : 0,
     }));
 }

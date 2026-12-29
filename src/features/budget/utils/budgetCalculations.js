@@ -1,4 +1,5 @@
 import { filterExpensesByMonth, sumExpenses } from '@/features/expenses/utils/expenseUtils';
+import { roundToPaise } from '@/utils/currency';
 import { getRemainingDaysInMonth } from '@/utils/date';
 
 export function calculateMonthMetrics(expenses, settings, monthKey, now = new Date()) {
@@ -10,7 +11,7 @@ export function calculateMonthMetrics(expenses, settings, monthKey, now = new Da
   const salary = Number.isFinite(rawSalary) && rawSalary >= 0 ? rawSalary : 0;
   const savingsTarget = Number.isFinite(rawTarget) && rawTarget >= 0 ? rawTarget : 0;
 
-  const moneyLeft = salary - totalSpent;
+  const moneyLeft = roundToPaise(salary - totalSpent);
 
   const percentSpent =
     salary > 0
@@ -19,10 +20,13 @@ export function calculateMonthMetrics(expenses, settings, monthKey, now = new Da
         ? 100
         : 0;
 
+  // The real share, which goes past 100 when overspent; percentSpent stays capped for the bar
+  const percentUsed = salary > 0 ? Math.round((totalSpent / salary) * 100) : percentSpent;
+
   const daysRemaining = getRemainingDaysInMonth(monthKey, now);
-  const spendableForTarget = salary - savingsTarget - totalSpent;
+  const spendableForTarget = roundToPaise(salary - savingsTarget - totalSpent);
   const isOverBudget = moneyLeft < savingsTarget;
-  const shortfall = isOverBudget ? savingsTarget - moneyLeft : 0;
+  const shortfall = isOverBudget ? roundToPaise(savingsTarget - moneyLeft) : 0;
 
   const safeDailySpend =
     !isOverBudget && daysRemaining > 0 && spendableForTarget >= 0
@@ -34,6 +38,7 @@ export function calculateMonthMetrics(expenses, settings, monthKey, now = new Da
     totalSpent,
     moneyLeft,
     percentSpent,
+    percentUsed,
     daysRemaining,
     spendableForTarget,
     isOverBudget,

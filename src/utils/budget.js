@@ -25,6 +25,7 @@ export const DEFAULT_STATE = {
 };
 
 export const MAX_NAME_LENGTH = 30;
+export const MAX_CATEGORY_LENGTH = 24;
 
 function parseMonthlySettings(raw) {
   const result = {};
@@ -39,52 +40,59 @@ function parseMonthlySettings(raw) {
   return result;
 }
 
+/** Turns saved data, from this or an older version, into a complete valid state. */
+export function normalizeBudgetState(parsed) {
+  const parsedSalary = Number(parsed?.settings?.salary);
+  const parsedTarget = Number(parsed?.settings?.savingsTarget);
+  const usedIds = new Set();
+  const categories = Array.isArray(parsed?.categories)
+    ? parsed.categories.filter((c) => typeof c === 'string' && c.trim())
+    : [];
+  const rawExpenses = Array.isArray(parsed?.expenses) ? parsed.expenses : [];
+
+  const rawName = parsed?.profile?.name;
+
+  return {
+    profile: {
+      name: typeof rawName === 'string' ? rawName.trim().slice(0, MAX_NAME_LENGTH) : '',
+    },
+    monthlySettings: parseMonthlySettings(parsed?.monthlySettings),
+    settings: {
+      salary:
+        Number.isFinite(parsedSalary) && parsedSalary >= 0
+          ? parseNonNegativeRupeeAmount(parsedSalary)
+          : DEFAULT_STATE.settings.salary,
+      savingsTarget:
+        Number.isFinite(parsedTarget) && parsedTarget >= 0
+          ? parseNonNegativeRupeeAmount(parsedTarget)
+          : DEFAULT_STATE.settings.savingsTarget,
+    },
+    categories: categories.length > 0 ? categories : DEFAULT_STATE.categories,
+    expenses: rawExpenses.map((e, idx) => {
+      let id = e?.id ? String(e.id) : '';
+      if (!id || usedIds.has(id)) id = `exp_migrated_${idx}_${Date.now()}`;
+      usedIds.add(id);
+      const dateStr = typeof e?.date === 'string' && e.date ? e.date : getTodayDateStr();
+      return {
+        ...e,
+        id,
+        category: typeof e?.category === 'string' && e.category ? e.category : 'Other',
+        note: typeof e?.note === 'string' ? e.note : '',
+        amount: parseNonNegativeRupeeAmount(e?.amount),
+        date: dateStr,
+        monthKey:
+          typeof e?.monthKey === 'string' && /^\d{4}-\d{2}$/.test(e.monthKey)
+            ? e.monthKey
+            : dateStr.slice(0, 7),
+      };
+    }),
+  };
+}
+
 export function loadBudgetState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STATE;
-    const parsed = JSON.parse(raw);
-    const parsedSalary = Number(parsed?.settings?.salary);
-    const parsedTarget = Number(parsed?.settings?.savingsTarget);
-    const rawExpenses = Array.isArray(parsed?.expenses) ? parsed.expenses : [];
-
-    const rawName = parsed?.profile?.name;
-
-    return {
-      profile: {
-        name: typeof rawName === 'string' ? rawName.trim().slice(0, MAX_NAME_LENGTH) : '',
-      },
-      monthlySettings: parseMonthlySettings(parsed?.monthlySettings),
-      settings: {
-        salary:
-          Number.isFinite(parsedSalary) && parsedSalary >= 0
-            ? Math.round(parsedSalary)
-            : DEFAULT_STATE.settings.salary,
-        savingsTarget:
-          Number.isFinite(parsedTarget) && parsedTarget >= 0
-            ? Math.round(parsedTarget)
-            : DEFAULT_STATE.settings.savingsTarget,
-      },
-      categories:
-        Array.isArray(parsed?.categories) && parsed.categories.length > 0
-          ? parsed.categories
-          : DEFAULT_STATE.categories,
-      expenses: rawExpenses.map((e, idx) => {
-        const dateStr = typeof e?.date === 'string' && e.date ? e.date : getTodayDateStr();
-        return {
-          ...e,
-          id: e?.id ? String(e.id) : `exp_migrated_${idx}_${Date.now()}`,
-          category: typeof e?.category === 'string' && e.category ? e.category : 'Other',
-          note: typeof e?.note === 'string' ? e.note : '',
-          amount: parseNonNegativeRupeeAmount(e?.amount),
-          date: dateStr,
-          monthKey:
-            typeof e?.monthKey === 'string' && /^\d{4}-\d{2}$/.test(e.monthKey)
-              ? e.monthKey
-              : dateStr.slice(0, 7),
-        };
-      }),
-    };
+    return raw ? normalizeBudgetState(JSON.parse(raw)) : DEFAULT_STATE;
   } catch {
     return DEFAULT_STATE;
   }

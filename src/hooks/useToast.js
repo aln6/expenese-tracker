@@ -1,44 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export function useToast(duration = 2200) {
-  const [toastMessage, setToastMessage] = useState('');
+const PLAIN_MS = 2200;
+const WITH_ACTION_MS = 6000; // time to read it and reach the button
+
+export function useToast() {
+  const [toast, setToast] = useState(null);
   const timerRef = useRef(null);
-  const toastIdRef = useRef(0);
 
   const dismissToast = useCallback(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    setToastMessage('');
+    clearTimeout(timerRef.current);
+    setToast(null);
   }, []);
 
-  const showToast = useCallback(
-    (msg) => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-      const nextId = toastIdRef.current + 1;
-      toastIdRef.current = nextId;
-      setToastMessage(msg);
-
-      timerRef.current = setTimeout(() => {
-        if (toastIdRef.current === nextId) {
-          setToastMessage('');
-          timerRef.current = null;
-        }
-      }, duration);
-    },
-    [duration]
-  );
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
+  /** `action` is optional: { label, onClick }. */
+  const showToast = useCallback((message, action = null) => {
+    clearTimeout(timerRef.current);
+    setToast({ message, action });
+    timerRef.current = setTimeout(() => setToast(null), action ? WITH_ACTION_MS : PLAIN_MS);
   }, []);
 
-  return { toastMessage, showToast, dismissToast };
+  useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  return { toast, showToast, dismissToast };
 }

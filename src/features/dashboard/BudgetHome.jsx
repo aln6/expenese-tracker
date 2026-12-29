@@ -19,6 +19,7 @@ export default function BudgetHome({
   onAddExpense,
   onSeeAllHistory,
   onEditExpense,
+  onCallMascot,
 }) {
   const { monthExpenses, isOverBudget } = metrics;
   const recentExpenses = sortExpensesDesc(monthExpenses).slice(0, 5);
@@ -28,6 +29,7 @@ export default function BudgetHome({
       <HeroBalanceCard
         selectedMonthKey={selectedMonthKey}
         salary={settings.salary}
+        savingsTarget={settings.savingsTarget}
         metrics={metrics}
         isDark={isDark}
         onToggleTheme={onToggleTheme}
@@ -73,7 +75,7 @@ export default function BudgetHome({
               <button
                 type="button"
                 onClick={onSeeAllHistory}
-                className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white transition-colors"
+                className="tap-target text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white transition-colors"
               >
                 View all
               </button>
@@ -101,6 +103,16 @@ export default function BudgetHome({
                 />
               ))}
             </ul>
+          )}
+
+          {recentExpenses.length > 0 && (
+            <button
+              type="button"
+              onClick={onCallMascot}
+              className="self-start min-h-[44px] rounded-full bg-[#F3F4F6] dark:bg-[#171A21] px-4 font-sans text-[13px] font-semibold text-[#111111] dark:text-[#F3F4F6] active:scale-[0.98]"
+            >
+              Ask Thankan Chettan
+            </button>
           )}
         </section>
       </main>

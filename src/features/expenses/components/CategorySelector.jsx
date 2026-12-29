@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MAX_CATEGORY_LENGTH } from '@/utils/budget';
 
 export default function CategorySelector({
   categories,
@@ -18,15 +19,17 @@ export default function CategorySelector({
   const handleSaveCustom = () => {
     const trimmed = customName.trim();
     if (!trimmed) return;
-    onAddCategory(trimmed);
-    onSelectCategory(trimmed);
+    // Typing one that already exists just picks it
+    const existing = visibleCategories.find((c) => c.toLowerCase() === trimmed.toLowerCase());
+    if (!existing) onAddCategory(trimmed);
+    onSelectCategory(existing || trimmed);
     setCustomName('');
     setShowCustomInput(false);
   };
 
   return (
     <div className="flex flex-col gap-gutter-sm">
-      <span className="font-label uppercase tracking-[0.12em] text-[11px] font-medium text-light-on-surface-variant dark:text-[#9CA3AF]">
+      <span className="font-label uppercase tracking-[0.12em] text-xs font-medium text-light-on-surface-variant dark:text-[#9CA3AF]">
         Category
       </span>
 
@@ -72,6 +75,7 @@ export default function CategorySelector({
             id="sheet-custom-category-input"
             type="text"
             autoFocus
+            maxLength={MAX_CATEGORY_LENGTH}
             placeholder="e.g., Health, Coffee"
             value={customName}
             onChange={(e) => setCustomName(e.target.value)}

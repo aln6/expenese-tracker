@@ -1,5 +1,5 @@
 import React from 'react';
-import { getTodayDateStr, getYesterdayDateStr } from '@/utils/date';
+import { formatExpenseDate, getTodayDateStr, getYesterdayDateStr } from '@/utils/date';
 
 export default function DateQuickPicker({
   date,
@@ -18,7 +18,7 @@ export default function DateQuickPicker({
 
   return (
     <div className="flex flex-col gap-gutter-sm">
-      <span className="font-label uppercase tracking-[0.12em] text-[11px] font-medium text-light-on-surface-variant dark:text-[#9CA3AF]">
+      <span className="font-label uppercase tracking-[0.12em] text-xs font-medium text-light-on-surface-variant dark:text-[#9CA3AF]">
         Date
       </span>
       <div className="flex flex-wrap items-center gap-gutter-sm" role="radiogroup" aria-label="Expense date">
@@ -70,7 +70,7 @@ export default function DateQuickPicker({
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
             calendar_today
           </span>
-          <span>{dateMode === 'Pick Date' && date ? date : 'Pick Date'}</span>
+          <span>{dateMode === 'Pick Date' && date ? formatExpenseDate(date) : 'Pick Date'}</span>
         </button>
       </div>
 
@@ -87,6 +87,12 @@ export default function DateQuickPicker({
             className="w-full rounded-md border border-light-outline-variant dark:border-[#2A2F3A] bg-light-surface-container-low dark:bg-[#222630] px-gutter-lg py-gutter-sm font-body text-body-md text-light-on-surface dark:text-[#F3F4F6] focus:border-light-primary dark:focus:border-white focus:outline-none"
           />
         </div>
+      )}
+
+      {date > todayStr && (
+        <p role="status" className="font-sans text-sm font-medium text-[#B45309] dark:text-[#FBBF24]">
+          This date is in the future. Is that right?
+        </p>
       )}
     </div>
   );

@@ -1,10 +1,9 @@
 import React from 'react';
-import { toDigits } from '@/features/onboarding/amounts';
-import { formatINRPlain } from '@/utils/currency';
+import { formatAmountText, toAmountText } from '@/utils/currency';
 
-/** Large centred rupee input that shows Indian commas while typing. `value` is a digits-only string. */
+/** Large centred rupee input that shows Indian commas while typing. `value` is text from toAmountText. */
 export default function AmountInput({ id, value, onChange, label, describedBy, invalid }) {
-  const shown = value === '' ? '' : formatINRPlain(value);
+  const shown = formatAmountText(value);
   return (
     <div
       className={`flex items-baseline justify-center font-sans font-semibold tracking-tight tabular-nums text-[#111111] dark:text-[#F3F4F6] ${
@@ -22,11 +21,11 @@ export default function AmountInput({ id, value, onChange, label, describedBy, i
         <input
           id={id}
           type="text"
-          inputMode="numeric"
+          inputMode="decimal"
           autoComplete="off"
           placeholder="0"
           value={shown}
-          onChange={(e) => onChange(toDigits(e.target.value))}
+          onChange={(e) => onChange(toAmountText(e.target.value))}
           aria-label={label}
           aria-invalid={invalid}
           aria-describedby={describedBy}

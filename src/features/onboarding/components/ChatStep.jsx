@@ -25,6 +25,7 @@ export default function ChatStep({
   onChangeSalary,
   onBack,
   onSubmit,
+  onRestore,
 }) {
   const text = CHAT_TEXT[step];
   const questionRef = useRef(null);
@@ -143,6 +144,15 @@ export default function ChatStep({
           </p>
 
           <PrimaryButton>Next</PrimaryButton>
+          {onRestore && viewportHeight >= COMPACT_HEIGHT && (
+            <button
+              type="button"
+              onClick={onRestore}
+              className="tap-target mt-3.5 font-sans text-[13px] font-medium underline underline-offset-2 text-[#6B7280] dark:text-[#9CA3AF]"
+            >
+              Used PaisaEvide? before? Restore a backup
+            </button>
+          )}
         </form>
       </div>
     </div>

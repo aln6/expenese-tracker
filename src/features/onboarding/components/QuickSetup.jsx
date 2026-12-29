@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import UncleModel from '@/features/mascot/UncleModel';
-import { perDay, SAVINGS_TOO_HIGH, toDigits } from '@/features/onboarding/amounts';
+import { perDay, SAVINGS_TOO_HIGH } from '@/features/onboarding/amounts';
 import PrimaryButton from '@/features/onboarding/components/PrimaryButton';
 import { MAX_NAME_LENGTH } from '@/utils/budget';
-import { formatINRPlain } from '@/utils/currency';
+import { formatAmountText, formatINRPlain, toAmountText } from '@/utils/currency';
 
 function Field({ id, label, ...inputProps }) {
   return (
@@ -22,7 +22,7 @@ function Field({ id, label, ...inputProps }) {
   );
 }
 
-const showRupees = (digits) => (digits === '' ? '' : `₹${formatINRPlain(digits)}`);
+const showRupees = (amountText) => (amountText === '' ? '' : `₹${formatAmountText(amountText)}`);
 
 /** One page for people who already have data: their numbers are filled in, only the name is new. */
 export default function QuickSetup({ settings, isRevealed, onComplete }) {
@@ -92,18 +92,18 @@ export default function QuickSetup({ settings, isRevealed, onComplete }) {
           <Field
             id="setup-salary"
             label="Monthly salary"
-            inputMode="numeric"
+            inputMode="decimal"
             placeholder="₹0"
             value={showRupees(salary)}
-            onChange={(e) => edit(setSalary)(toDigits(e.target.value))}
+            onChange={(e) => edit(setSalary)(toAmountText(e.target.value))}
           />
           <Field
             id="setup-savings"
             label="Save by month end"
-            inputMode="numeric"
+            inputMode="decimal"
             placeholder="₹0"
             value={showRupees(savings)}
-            onChange={(e) => edit(setSavings)(toDigits(e.target.value))}
+            onChange={(e) => edit(setSavings)(toAmountText(e.target.value))}
           />
           <p
             role={error ? 'alert' : undefined}

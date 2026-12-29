@@ -13,9 +13,11 @@ export function useMascotAnimator({
   isSpeaking = false,
   isSuppressed = false,
   splashControlled = false,
+  stepsAway = false,
   onArrived,
 }) {
-  const [dismissed, setDismissed] = useState(false);
+  // Where he would stand over the list, he greets once per visit and then keeps out of the way
+  const [dismissed, setDismissed] = useState(() => sessionEntrancePlayed && stepsAway);
   const [animState, setAnimState] = useState(() =>
     sessionEntrancePlayed ? 'idle' : 'hidden'
   );

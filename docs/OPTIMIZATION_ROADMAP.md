@@ -65,6 +65,15 @@
 - `ProfileView.jsx` replaces `BudgetSetup.jsx`: a list of name, salary, savings target, categories, saved months (with reset) and sarcasm mode. Each row opens its own sheet. Log out can keep the data (only the name is cleared) or erase everything after a second confirmation. The settings icon is now the person's initial.
 - Salary and savings target are saved per month (`src/features/budget/utils/monthlySettings.js`).
 
+### UX Fixes (Completed)
+- **Expense IDs**: new expenses were saved with an empty ID, so until a reload, deleting one removed them all and updating one added a copy. Loading also repairs missing or repeated IDs.
+- Amounts keep paise. All typed amounts go through `toAmountText` / `formatAmountText` in `src/utils/currency.js`.
+- Undo after deleting an expense or resetting a month; a discard check before losing typed details; a check before removing a category; salary and target limits.
+- Backup and restore as a file (`src/utils/backup.js`), in the profile and on the first onboarding screen.
+- Home says what can be spent in plain words (`describeBalance` in `HeroBalanceCard.jsx`).
+- Thankan Chettan greets once and leaves when there is an expense list. Taps go through him to the rows. He returns when asked, or when the budget has just been overspent.
+- `useBackLayer` lets the phone's back button close sheets and pages. `src/sw.js` opens the app offline; `vite.config.js` fills in its file list at build time.
+
 ---
 
 ## Upcoming: Phase 05 — Storage Resilience, Three.js Optimization & Bundle Splitting

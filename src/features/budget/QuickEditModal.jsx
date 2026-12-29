@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import BottomSheet from '@/components/ui/BottomSheet';
 import { MAX_NAME_LENGTH } from '@/utils/budget';
-import { parseNonNegativeRupeeAmount } from '@/utils/currency';
+import { formatINRPlain, parseNonNegativeRupeeAmount, toAmountText } from '@/utils/currency';
 import { formatMonthLabel, getCurrentMonthKey } from '@/utils/date';
 
 const FIELD_CONFIG = {
@@ -23,12 +23,14 @@ const FIELD_CONFIG = {
   },
 };
 
-export default function QuickEditModal({ field, value, monthKey, onClose, onSave }) {
+export default function QuickEditModal({ field, value, settings, monthKey, onClose, onSave }) {
   const [inputVal, setInputVal] = useState('');
+  const [error, setError] = useState('');
   const inputRef = useRef(null);
 
   useEffect(() => {
     if (!field) return;
+    setError('');
     setInputVal(String(value ?? 0));
     const timer = setTimeout(() => {
       inputRef.current?.focus();
@@ -48,10 +50,24 @@ export default function QuickEditModal({ field, value, monthKey, onClose, onSave
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!field) return;
-    if (!config.isText) {
-      onSave(field, parseNonNegativeRupeeAmount(inputVal));
-    } else if (inputVal.trim()) {
-      onSave(field, inputVal.trim());
+    if (config.isText) {
+      if (inputVal.trim()) onSave(field, inputVal.trim());
+      else setError('Please enter your name.');
+      return;
+    }
+    const amount = parseNonNegativeRupeeAmount(inputVal);
+    if (field === 'salary' && amount === 0) {
+      setError('Please enter your monthly salary.');
+    } else if (field === 'salary' && amount < settings.savingsTarget) {
+      setError(
+        `This is less than your ₹${formatINRPlain(settings.savingsTarget)} savings target. Lower the target first.`
+      );
+    } else if (field === 'savingsTarget' && inputVal === '') {
+      setError('Enter an amount, or 0 for no target.');
+    } else if (field === 'savingsTarget' && amount > settings.salary) {
+      setError(`This is more than your ₹${formatINRPlain(settings.salary)} salary. Try a smaller amount.`);
+    } else {
+      onSave(field, amount);
     }
   };
 
@@ -65,7 +81,7 @@ export default function QuickEditModal({ field, value, monthKey, onClose, onSave
       scrollable
     >
       {config && (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-lg">
+        <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-gutter-lg">
           <div className="flex flex-col gap-gutter-xs">
             <label
               htmlFor="quick-edit-input"
@@ -86,16 +102,29 @@ export default function QuickEditModal({ field, value, monthKey, onClose, onSave
                 ref={inputRef}
                 id="quick-edit-input"
                 {...(config.isText
-                  ? { type: 'text', autoComplete: 'given-name', maxLength: MAX_NAME_LENGTH, required: true }
-                  : { type: 'number', inputMode: 'numeric', min: '0', step: '1' })}
+                  ? { type: 'text', autoComplete: 'given-name', maxLength: MAX_NAME_LENGTH }
+                  : { type: 'text', inputMode: 'decimal', autoComplete: 'off' })}
+                aria-invalid={Boolean(error)}
+                aria-describedby="quick-edit-note"
                 value={inputVal}
-                onChange={(e) => setInputVal(e.target.value)}
+                onChange={(e) => {
+                  setInputVal(config.isText ? e.target.value : toAmountText(e.target.value));
+                  setError('');
+                }}
                 className="w-full bg-transparent border-0 p-0 font-headline text-headline-md text-light-on-surface dark:text-[#F3F4F6] tabular-nums focus:ring-0 focus:outline-none"
               />
             </div>
-            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-[#9CA3AF] pt-1">
-              {config.helper}
-              {!config.isText && ` ${scopeNote}`}
+            <p
+              id="quick-edit-note"
+              role={error ? 'alert' : undefined}
+              className={`font-body text-body-sm pt-1 ${
+                error
+                  ? 'font-medium text-[#BF0715] dark:text-red-400'
+                  : 'text-light-on-surface-variant dark:text-[#9CA3AF]'
+              }`}
+            >
+              {error || config.helper}
+              {!error && !config.isText && ` ${scopeNote}`}
             </p>
           </div>
 

@@ -18,6 +18,7 @@ export default function SpeechBubble({
   isPaused = false,
   instant = false,
   tailDirection = 'right',
+  holdMs = 6800,
   onTypingStateChange,
   onAutoDismiss,
 }) {
@@ -76,7 +77,7 @@ export default function SpeechBubble({
 
   const isComplete = revealedCount >= graphemes.length;
 
-  // Start 6.8s auto-dismissal timer ONLY after typing completes
+  // Start the auto-dismissal timer ONLY after typing completes
   useEffect(() => {
     if (!visible || !isComplete || isPaused) return undefined;
 
@@ -86,13 +87,13 @@ export default function SpeechBubble({
       fadeTimer = setTimeout(() => {
         onDismissRef.current?.();
       }, 220);
-    }, 6800);
+    }, holdMs);
 
     return () => {
       clearTimeout(holdTimer);
       clearTimeout(fadeTimer);
     };
-  }, [visible, isComplete, isPaused, text]);
+  }, [visible, isComplete, isPaused, text, holdMs]);
 
   if (!visible || !text) return null;
 

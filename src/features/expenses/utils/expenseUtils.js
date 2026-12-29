@@ -1,3 +1,5 @@
+import { roundToPaise } from '@/utils/currency';
+
 export function sortExpensesDesc(expenses) {
   return [...expenses].sort((a, b) =>
     b.date > a.date
@@ -19,10 +21,11 @@ export function filterExpensesByCategory(expenses, category) {
 }
 
 export function sumExpenses(expenses) {
-  return expenses.reduce((sum, e) => {
+  const total = expenses.reduce((sum, e) => {
     const amt = Number(e?.amount);
     return sum + (Number.isFinite(amt) ? amt : 0);
   }, 0);
+  return roundToPaise(total);
 }
 
 export function findExpenseById(expenses, id) {

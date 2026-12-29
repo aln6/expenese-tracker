@@ -16,13 +16,15 @@ export default function MascotStage({
   mascotAnchorRef = null,
 }) {
   const mood = deriveMascotMood(budgetMetrics, settings, selectedMonthKey);
+  const hasList = budgetMetrics.monthExpenses.length > 0;
 
   const [bubbleVisible, setBubbleVisible] = useState(false);
   const [activeText, setActiveText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isCalled, setIsCalled] = useState(false);
 
-  // He stands over the end of the list, so he steps aside while someone scrolls through it
+  // Greeting over the list, he fades out as soon as someone scrolls through it
   useEffect(() => {
     const update = () => setIsScrolled(window.scrollY > 24);
     update();
@@ -31,7 +33,10 @@ export default function MascotStage({
   }, []);
 
   const recentIdsRef = useRef([]);
-  const lastEventSeqRef = useRef(0);
+  // Events from before this page opened are old news
+  const lastEventSeqRef = useRef(mascotEvent?.seq || 0);
+  const prevMoodRef = useRef(mood);
+  const arrivalEventRef = useRef(null);
   const prevSarcasmRef = useRef(sarcasmEnabled);
 
   const pushRecentId = useCallback((id) => {
@@ -58,7 +63,9 @@ export default function MascotStage({
   );
 
   const handleArrived = useCallback(() => {
-    pickAndShowDialogue('app_open');
+    const event = arrivalEventRef.current;
+    arrivalEventRef.current = null;
+    pickAndShowDialogue(event?.type || 'app_open', event?.expense || null);
   }, [pickAndShowDialogue]);
 
   const {
@@ -75,6 +82,7 @@ export default function MascotStage({
     isSpeaking: bubbleVisible || isTyping,
     isSuppressed,
     splashControlled: splashActive,
+    stepsAway: hasList,
     onArrived: handleArrived,
   });
 
@@ -82,11 +90,22 @@ export default function MascotStage({
   useEffect(() => {
     if (!mascotEvent || mascotEvent.seq === lastEventSeqRef.current) return;
     lastEventSeqRef.current = mascotEvent.seq;
+    const justOverspent = mood === 'mood_shocked' && prevMoodRef.current !== 'mood_shocked';
+    prevMoodRef.current = mood;
+
+    // Once away, he only comes back when asked, or when the budget has just been broken
+    if (dismissed && !isSuppressed && (mascotEvent.type === 'called' || justOverspent)) {
+      const isCall = mascotEvent.type === 'called';
+      arrivalEventRef.current = isCall ? { type: 'tap' } : mascotEvent;
+      setIsCalled(true);
+      triggerRestore();
+      return;
+    }
     if (dismissed || isSuppressed || animState === 'entering' || animState === 'hidden') return;
 
-    pickAndShowDialogue(mascotEvent.type, mascotEvent.expense || null);
+    pickAndShowDialogue(mascotEvent.type === 'called' ? 'tap' : mascotEvent.type, mascotEvent.expense || null);
     triggerReaction();
-  }, [mascotEvent, dismissed, isSuppressed, animState, pickAndShowDialogue, triggerReaction]);
+  }, [mascotEvent, mood, dismissed, isSuppressed, animState, pickAndShowDialogue, triggerReaction, triggerRestore]);
 
   // Refresh active dialogue tone if sarcasm mode changes while bubble is visible
   useEffect(() => {
@@ -111,6 +130,13 @@ export default function MascotStage({
     triggerDismiss();
   };
 
+  // He has said his line. With a list under him, he leaves
+  const handleBubbleDone = () => {
+    setBubbleVisible(false);
+    setIsCalled(false);
+    if (hasList) triggerDismiss();
+  };
+
   const handleRestore = () => {
     setBubbleVisible(false);
     setIsTyping(false);
@@ -120,6 +146,8 @@ export default function MascotStage({
   if (isHiddenBySystem) {
     return null;
   }
+
+  if (dismissed && hasList) return null; // the list has its own button to call him
 
   if (dismissed) {
     return (
@@ -143,9 +171,9 @@ export default function MascotStage({
   return (
     <div
       className={`absolute bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-end transition-[opacity,visibility] duration-200 ${
-        splashActive || isScrolled ? 'opacity-0 invisible' : 'opacity-100'
-      }`}
-      aria-hidden={splashActive || isScrolled || undefined}
+        splashActive || (isScrolled && !isCalled) ? 'opacity-0 invisible' : 'opacity-100'
+      } ${hasList ? 'tap-through' : ''}`}
+      aria-hidden={splashActive || (isScrolled && !isCalled) || undefined}
       aria-label="Thankan Chettan mascot area"
     >
       {/* Speech Bubble positioned to the left of Thankan Chettan, pointing toward his mouth */}
@@ -156,7 +184,8 @@ export default function MascotStage({
           reducedMotion={reducedMotion}
           isPaused={isHiddenBySystem}
           onTypingStateChange={setIsTyping}
-          onAutoDismiss={() => setBubbleVisible(false)}
+          holdMs={hasList ? 4000 : undefined}
+          onAutoDismiss={handleBubbleDone}
         />
       </div>
 
@@ -168,6 +197,7 @@ export default function MascotStage({
         <button
           type="button"
           onClick={handleTapMascot}
+          tabIndex={hasList ? -1 : undefined}
           aria-label="Tap Thankan Chettan (തങ്കൻ ചേട്ടൻ) for another dialogue"
           className={`${
             splashActive ? 'pointer-events-none' : 'pointer-events-auto'
@@ -177,15 +207,15 @@ export default function MascotStage({
         </button>
 
         {/* Unobtrusive dismissal control outside the speech bubble */}
-        {!splashActive && animState !== 'entering' && animState !== 'exiting' && (
+        {!hasList && !splashActive && animState !== 'entering' && animState !== 'exiting' && (
           <button
             type="button"
             onClick={handleDismiss}
             aria-label="Hide Thankan Chettan"
             title="Hide Thankan Chettan"
-            className="pointer-events-auto absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white/90 dark:bg-[#1C1E24]/90 border border-[#E5E7EB] dark:border-[#41444C] text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white flex items-center justify-center shadow-sm opacity-65 hover:opacity-100 focus-visible:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B08]"
+            className="pointer-events-auto absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white/90 dark:bg-[#1C1E24]/90 border border-[#E5E7EB] dark:border-[#41444C] text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white flex items-center justify-center shadow-sm hover:opacity-100 focus-visible:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B08]"
           >
-            <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
               close
             </span>
           </button>

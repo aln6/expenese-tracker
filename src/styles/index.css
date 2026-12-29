@@ -162,3 +162,24 @@
   outline-offset: 4px;
   border-radius: 9999px;
 }
+
+/* Small controls that keep their look but can be tapped in a 44px area */
+.tap-target {
+  position: relative;
+}
+
+.tap-target::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* Thankan Chettan over the expense list: taps go to the rows under him */
+.tap-through,
+.tap-through * {
+  pointer-events: none !important;
+}

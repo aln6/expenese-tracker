@@ -2,6 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from '@/App';
 import '@/styles/index.css';
+import { enableOffline } from '@/utils/offline';
+
+if (import.meta.env.PROD) enableOffline();
 
 class ErrorBoundary extends React.Component {
   constructor(props) {

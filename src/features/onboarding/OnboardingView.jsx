@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from 'react';
+import BottomSheet from '@/components/ui/BottomSheet';
 import { loadMascot } from '@/features/mascot/loadMascot';
 import { SAVINGS_TOO_HIGH } from '@/features/onboarding/amounts';
 import ChatStep from '@/features/onboarding/components/ChatStep';
 import QuickSetup from '@/features/onboarding/components/QuickSetup';
 import SavingsStep from '@/features/onboarding/components/SavingsStep';
 import { STEPS } from '@/features/onboarding/onboardingSteps';
+import BackupPanel from '@/features/settings/components/BackupPanel';
+import { useBackLayer } from '@/hooks/useBackLayer';
 import { useVisualViewport } from '@/hooks/useVisualViewport';
+
+const SUGGESTED_SAVINGS = 0.2;
 
 /** `savedSettings` is set for people who used the app before names existed: they get one short page. */
 export default function OnboardingView({ savedSettings = null, isRevealed = true, onComplete }) {
@@ -15,6 +20,7 @@ export default function OnboardingView({ savedSettings = null, isRevealed = true
   const [savings, setSavings] = useState('');
   const [error, setError] = useState('');
   const [hasArrived, setHasArrived] = useState(false);
+  const [restoreOpen, setRestoreOpen] = useState(false);
   const viewport = useVisualViewport();
 
   useEffect(() => {
@@ -39,8 +45,13 @@ export default function OnboardingView({ savedSettings = null, isRevealed = true
       if (!name.trim()) setError('Please enter your name.');
       else goTo(index + 1);
     } else if (step === 'salary') {
-      if (Number(salary) <= 0) setError('Please enter your monthly salary.');
-      else goTo(index + 1);
+      if (Number(salary) <= 0) {
+        setError('Please enter your monthly salary.');
+        return;
+      }
+      // Start from a suggestion they can see and change, so tapping Next never saves ₹0 by accident
+      if (savings === '') setSavings(String(Math.round(Number(salary) * SUGGESTED_SAVINGS)));
+      goTo(index + 1);
     } else if (Number(savings) > Number(salary)) {
       setError(SAVINGS_TOO_HIGH);
     } else {
@@ -52,6 +63,7 @@ export default function OnboardingView({ savedSettings = null, isRevealed = true
   };
 
   const onBack = index > 0 ? () => goTo(index - 1) : null;
+  useBackLayer(index > 0, () => goTo(index - 1));
 
   let page;
   if (savedSettings) {
@@ -84,16 +96,29 @@ export default function OnboardingView({ savedSettings = null, isRevealed = true
         onChangeSalary={edit(setSalary)}
         onBack={onBack}
         onSubmit={handleSubmit}
+        onRestore={index === 0 ? () => setRestoreOpen(true) : null}
       />
     );
   }
 
   return (
-    <div
-      className="fixed inset-x-0 z-10 overflow-hidden"
-      style={{ top: `${viewport.offsetTop}px`, height: `${viewport.height}px` }}
-    >
-      {page}
-    </div>
+    <>
+      <div
+        className="fixed inset-x-0 z-10 overflow-hidden"
+        style={{ top: `${viewport.offsetTop}px`, height: `${viewport.height}px` }}
+      >
+        {page}
+      </div>
+      <BottomSheet
+        isOpen={restoreOpen}
+        onClose={() => setRestoreOpen(false)}
+        title="Restore a backup"
+        titleId="restore-sheet-title"
+        closeLabel="Close restore"
+        scrollable
+      >
+        <BackupPanel hasData={false} />
+      </BottomSheet>
+    </>
   );
 }

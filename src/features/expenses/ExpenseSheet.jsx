@@ -3,7 +3,7 @@ import BottomSheet from '@/components/ui/BottomSheet';
 import CategorySelector from '@/features/expenses/components/CategorySelector';
 import DateQuickPicker from '@/features/expenses/components/DateQuickPicker';
 import ExpenseSheetMascot from '@/features/expenses/components/ExpenseSheetMascot';
-import { parsePositiveRupeeAmount } from '@/utils/currency';
+import { parsePositiveRupeeAmount, toAmountText } from '@/utils/currency';
 import { getTodayDateStr, getYesterdayDateStr } from '@/utils/date';
 
 const QUICK_ADD_AMOUNTS = [50, 100, 200, 500];
@@ -30,10 +30,12 @@ export default function ExpenseSheet({
   const [note, setNote] = useState('');
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [error, setError] = useState('');
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     setError('');
+    setConfirmDiscard(false);
 
     if (expenseToEdit) {
       setAmount(String(expenseToEdit.amount));
@@ -66,9 +68,22 @@ export default function ExpenseSheet({
   }, [isOpen, expenseToEdit]);
 
   const handleQuickAddAmount = (delta) => {
-    setAmount((prev) => String((Number(prev) || 0) + delta));
+    setAmount((prev) => toAmountText(String((Number(prev) || 0) + delta)));
     if (error) setError('');
     amountInputRef.current?.focus();
+  };
+
+  // Closing by accident shouldn't lose what was typed
+  const hasChanges = expenseToEdit
+    ? amount !== String(expenseToEdit.amount) ||
+      category !== expenseToEdit.category ||
+      date !== expenseToEdit.date ||
+      note !== (expenseToEdit.note || '')
+    : amount !== '' || note !== '';
+  const requestClose = () => {
+    if (hasChanges && !confirmDiscard) setConfirmDiscard(true);
+    else if (confirmDiscard) setConfirmDiscard(false);
+    else onClose();
   };
 
   const handleSubmit = (e) => {
@@ -90,7 +105,30 @@ export default function ExpenseSheet({
     });
   };
 
-  const footerActions = (
+  const footerActions = confirmDiscard ? (
+    <div role="alertdialog" aria-label="Discard changes?" className="flex flex-col gap-gutter-sm">
+      <p className="text-center font-sans text-sm font-medium text-[#111111] dark:text-[#F3F4F6]">
+        {isEditMode ? 'Discard your changes?' : 'Discard this expense?'}
+      </p>
+      <div className="grid grid-cols-2 gap-gutter-sm">
+        <button
+          type="button"
+          autoFocus
+          onClick={() => setConfirmDiscard(false)}
+          className="min-h-[48px] rounded-full bg-light-surface-container-low dark:bg-[#222630] text-light-on-surface dark:text-[#F3F4F6] font-label text-label-lg"
+        >
+          Keep editing
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="min-h-[48px] rounded-full bg-[#BF0715] text-white font-label text-label-lg"
+        >
+          Discard
+        </button>
+      </div>
+    </div>
+  ) : (
     <div className="flex flex-col items-center gap-gutter-sm">
       <button
         type="submit"
@@ -115,7 +153,7 @@ export default function ExpenseSheet({
   return (
     <BottomSheet
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={requestClose}
       title={isEditMode ? 'Edit Expense' : 'Add Expense'}
       titleId="sheet-title"
       closeLabel="Close expense sheet"
@@ -154,23 +192,19 @@ export default function ExpenseSheet({
               ref={amountInputRef}
               autoFocus
               id="expense-amount-input"
-              type="number"
+              type="text"
               inputMode="decimal"
-              min="1"
-              step="any"
+              autoComplete="off"
               placeholder="0"
               value={amount}
-              onKeyDown={(e) => {
-                if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
-                  e.preventDefault();
-                }
-              }}
               onChange={(e) => {
-                setAmount(e.target.value);
+                setAmount(toAmountText(e.target.value));
                 if (error) setError('');
               }}
               style={{ width: `${Math.max(1.5, String(amount || '0').length + 0.4)}ch` }}
-              className="text-center font-sans font-semibold tracking-tight text-5xl text-light-on-surface dark:text-[#F3F4F6] tabular-nums bg-transparent border-0 p-0 focus:ring-0 focus:outline-none placeholder:text-light-outline dark:placeholder:text-[#6B7280]"
+              className={`max-w-full text-center font-sans font-semibold tracking-tight ${
+                amount.length > 10 ? 'text-3xl' : amount.length > 7 ? 'text-4xl' : 'text-5xl'
+              } text-light-on-surface dark:text-[#F3F4F6] tabular-nums bg-transparent border-0 p-0 focus:ring-0 focus:outline-none placeholder:text-light-outline dark:placeholder:text-[#6B7280]`}
             />
           </div>
 
@@ -180,7 +214,7 @@ export default function ExpenseSheet({
                 key={val}
                 type="button"
                 onClick={() => handleQuickAddAmount(val)}
-                className="inline-flex items-center justify-center rounded-full bg-light-surface-container-low dark:bg-[#222630] hover:bg-light-surface-container dark:hover:bg-[#2C313E] text-light-on-surface dark:text-[#F3F4F6] px-gutter-md py-1.5 font-label text-label-sm tabular-nums transition-transform duration-tap-feedback active:scale-95"
+                className="inline-flex items-center justify-center rounded-full bg-light-surface-container-low dark:bg-[#222630] hover:bg-light-surface-container dark:hover:bg-[#2C313E] text-light-on-surface dark:text-[#F3F4F6] tap-target px-3.5 py-2 font-label text-label-sm tabular-nums transition-transform duration-tap-feedback active:scale-95"
               >
                 +₹{val}
               </button>
@@ -211,7 +245,7 @@ export default function ExpenseSheet({
         <div className="flex flex-col gap-gutter-xs">
           <label
             htmlFor="expense-note-input"
-            className="font-label uppercase tracking-[0.12em] text-[11px] font-medium text-light-on-surface-variant dark:text-[#9CA3AF]"
+            className="font-label uppercase tracking-[0.12em] text-xs font-medium text-light-on-surface-variant dark:text-[#9CA3AF]"
           >
             Note
           </label>

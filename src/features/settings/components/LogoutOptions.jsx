@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { saveBackup } from '@/utils/backup';
 
 const BUTTON =
   'w-full min-h-[50px] rounded-full px-5 py-3 font-sans text-[15px] font-semibold transition-transform duration-tap-feedback active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E1B08] focus-visible:ring-offset-2';
@@ -14,6 +15,13 @@ export default function LogoutOptions({ onLogout, onEraseAll }) {
           This erases your name, salary, categories and every expense from this phone.{' '}
           <b className="font-semibold">It cannot be undone.</b>
         </p>
+        <button
+          type="button"
+          onClick={() => saveBackup().catch(() => {})}
+          className={`${BUTTON} bg-[#111111] dark:bg-white text-white dark:text-[#111111]`}
+        >
+          Save a backup first
+        </button>
         <button type="button" onClick={onEraseAll} className={`${BUTTON} bg-[#BF0715] text-white`}>
           Yes, erase everything
         </button>
